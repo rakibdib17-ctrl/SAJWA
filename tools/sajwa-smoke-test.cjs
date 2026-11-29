@@ -135,11 +135,15 @@ const { chromium } = require('playwright');
     return {backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,pressed:el.getAttribute('aria-pressed')};
   });
   await adhanButton.click();
+  // The button intentionally animates its background for 220ms. Read the
+  // computed state after that transition settles, not mid-frame.
+  await page.waitForTimeout(300);
   const adhanOn = await adhanButton.evaluate(el => {
     const s = getComputedStyle(el);
     return {backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,pressed:el.getAttribute('aria-pressed')};
   });
   await adhanButton.click();
+  await page.waitForTimeout(300);
   const adhanOffAfter = await adhanButton.evaluate(el => {
     const s = getComputedStyle(el);
     return {backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,pressed:el.getAttribute('aria-pressed')};
