@@ -139,6 +139,13 @@ const { chromium } = require('playwright');
     throw new Error('Language persistence after reload regression: ' + JSON.stringify(reloadState));
   }
 
+  // Diagnostics must render useful output even when the native bridge is unavailable in browser tests.
+  await page.evaluate(() => showDiagnostics());
+  const diagnostics = await page.locator('#diagnosticsOutput').innerText();
+  if (!diagnostics.includes('"js": "running"') || !diagnostics.includes('"android": "Bridge missing"')) {
+    throw new Error('Diagnostics output regression: ' + diagnostics);
+  }
+
 
   await page.evaluate(() => window.openView('hadith'));
   await page.waitForTimeout(100);
