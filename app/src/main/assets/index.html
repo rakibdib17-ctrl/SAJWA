@@ -2615,4 +2615,19 @@ paintBrand();
 })();
 </script>
 
+
+<style id="sajwa-clean-responsive-fixes">
+/* Focused layout rules: prevent prayer names breaking mid-word on narrow phones. */
+#prayerDashboard #prayerGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2vw,11px)}
+#prayerDashboard #prayerGrid .prayer-cell{min-width:0;padding:clamp(10px,2.8vw,14px) clamp(7px,2vw,11px)}
+#prayerDashboard #prayerGrid .prayer-cell-top{min-width:0;gap:4px}
+#prayerDashboard #prayerGrid .prayer-cell-name{min-width:0;white-space:nowrap;overflow-wrap:normal;word-break:keep-all;font-size:clamp(11px,3.2vw,15px)!important;letter-spacing:-.15px}
+#prayerDashboard #prayerGrid .prayer-cell-glyph{flex:0 0 25px;width:25px;height:25px}
+#prayerDashboard #prayerGrid .prayer-cell-state{max-width:100%;white-space:nowrap;font-size:clamp(8px,2.2vw,10px)!important;padding:4px 6px}
+.compass-readout{gap:clamp(16px,5vw,28px)}
+.compass-readout>div{min-width:0;text-align:center}
+.compass-readout strong{font-size:clamp(21px,6vw,27px);font-variant-numeric:tabular-nums}
+.compass-readout span{font-size:clamp(9px,2.6vw,11px);letter-spacing:.4px;white-space:nowrap}
+@media(max-width:350px){#prayerDashboard #prayerGrid .prayer-cell-glyph{display:none}#prayerDashboard #prayerGrid .prayer-cell-name{font-size:11px!important}}
+</style>
 </body></html>
