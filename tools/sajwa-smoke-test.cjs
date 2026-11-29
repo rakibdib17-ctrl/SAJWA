@@ -115,6 +115,56 @@ const { chromium } = require('playwright');
     throw new Error('Prayer schedule Bengali labels regression: ' + JSON.stringify(prayerBn));
   }
 
+  // Repeated language changes must remain deterministic, including text nodes reused by dynamic modules.
+  const languageProbe = await page.evaluate(() => {
+    const node = document.createTextNode('Prayer times');
+    const host = document.createElement('span');
+    host.id = 'languageMutationProbe';
+    host.appendChild(node);
+    document.body.appendChild(host);
+    window.sajwaTranslateNode(node, 'bn');
+    const first = node.nodeValue;
+    node.nodeValue = 'Prayer tracker';
+    window.sajwaTranslateNode(node, 'bn');
+    const second = node.nodeValue;
+    window.sajwaTranslateNode(node, 'en');
+    const third = node.nodeValue;
+    host.remove();
+    return { first, second, third };
+  });
+  if (languageProbe.first !== 'নামাজের সময়' || languageProbe.second !== 'নামাজ ট্র্যাকার' || languageProbe.third !== 'Prayer tracker') {
+    throw new Error('Reused dynamic text node language regression: ' + JSON.stringify(languageProbe));
+  }
+  for (let i = 0; i < 8; i++) {
+    const language = i % 2 ? 'en' : 'bn';
+    await page.locator('#lang').selectOption(language);
+    await page.waitForTimeout(35);
+    const selected = await page.locator('#lang').inputValue();
+    if (selected !== language || await page.evaluate(() => localStorage.getItem('sajwa-lang')) !== language) {
+      throw new Error('Repeated language persistence regression at iteration ' + i);
+    }
+  }
+  await page.evaluate(() => {
+    const button = document.getElementById('homeAdhanToggle');
+    document.body.dataset.theme = 'royal';
+    button.classList.add('is-on');
+    const on = getComputedStyle(button).backgroundImage;
+    button.classList.remove('is-on');
+    const off = getComputedStyle(button).backgroundImage;
+    if (on !== off) throw new Error('Adhan toggle colors differ between ON and OFF states.');
+  });
+  await page.locator('#lang').selectOption('bn');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(250);
+  const persistedLanguage = await page.evaluate(() => ({
+    selected: document.getElementById('lang')?.value,
+    stored: localStorage.getItem('sajwa-lang'),
+    htmlLang: document.documentElement.lang
+  }));
+  if (persistedLanguage.selected !== 'bn' || persistedLanguage.stored !== 'bn' || persistedLanguage.htmlLang !== 'bn') {
+    throw new Error('Language was not restored consistently after reload: ' + JSON.stringify(persistedLanguage));
+  }
+
   if (pageErrors.length) throw new Error('Browser runtime errors:\\n' + pageErrors.join('\\n---\\n'));
   console.log('SAJWA smoke test passed: intro, 12 visibly exclusive feature routes, theme and language controls.');
   await browser.close();
