@@ -114,6 +114,11 @@ const { chromium } = require('playwright');
     throw new Error('Rapid Qibla language switch regression: ' + JSON.stringify(qiblaFinal));
   }
 
+  // Return to the home view before testing the home-only Adhan control.
+  // The preceding navigation loop intentionally ends on Settings.
+  await page.evaluate(() => window.openView('home'));
+  await page.locator('#homeAdhanToggle').waitFor({ state: 'visible', timeout: 5000 });
+
   // Adhan control must use the selected theme tokens in both states, not a fixed green.
   await page.evaluate(() => { localStorage.setItem('sajwa-theme','royal'); applySajwaTheme('royal'); });
   const adhanButton = page.locator('#homeAdhanToggle');
