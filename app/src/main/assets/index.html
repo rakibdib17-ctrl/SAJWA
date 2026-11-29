@@ -2025,8 +2025,35 @@ const sajwaReverseTranslations={bn:{},ar:{}};
 for(const [language,dictionary] of Object.entries(sajwaTranslations)){for(const [source,translated] of Object.entries(dictionary)){if(translated&&sajwaReverseTranslations[language]&&!sajwaReverseTranslations[language][translated])sajwaReverseTranslations[language][translated]=source}}
 function sajwaCanonicalText(value){let out=String(value??'');for(const language of ['bn','ar']){const reverse=sajwaReverseTranslations[language];const keys=Object.keys(reverse).sort((x,y)=>y.length-x.length);for(const translated of keys)if(out.includes(translated))out=out.split(translated).join(reverse[translated])}return out}
 function sajwaTranslateValue(value,lang){const canonical=sajwaCanonicalText(value),dict=sajwaTranslations[lang]||{};let result=dict[canonical];if(!result){result=canonical;const keys=Object.keys(dict).sort((x,y)=>y.length-x.length);for(const key of keys)if(result.includes(key))result=result.split(key).join(dict[key])}return result}
-function sajwaTranslateNode(node,lang){if(!node||node.nodeType!==3)return;const current=node.nodeValue??'',applied=sajwaAppliedText.get(node);let original=sajwaOriginalText.get(node);if(original===undefined|| (applied!==undefined&&current!==applied)){original=sajwaCanonicalText(current);sajwaOriginalText.set(node,original)}const clean=original.trim();if(!clean)return;const lead=original.match(/^\\s*/)?.[0]||'',trail=original.match(/\\s*$/)?.[0]||'',next=lead+sajwaTranslateValue(clean,lang)+trail;if(current!==next)node.nodeValue=next;sajwaAppliedText.set(node,next)}
-function sajwaTranslateTree(root=document.body,lang=localStorage.getItem('sajwa-lang')||'en'){if(!root)return;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(node.parentElement?.closest('script,style,.ayah-ar,.ayah-tr,.dua-ar,.dua-tr,.pronunciation,.daily-arabic,.daily-meaning,.tasbeeh-dhikr'))continue;if(!node.parentElement?.closest('.learn-content'))sajwaTranslateNode(node,lang)}root.querySelectorAll?.('input[placeholder],input[aria-label],button[aria-label],select[aria-label],img[alt],title').forEach(el=>{for(const attr of ['placeholder','aria-label','alt','title'])if(el.hasAttribute(attr)){let saved=sajwaOriginalAttrs.get(el);if(!saved){saved={};sajwaOriginalAttrs.set(el,saved)}const current=el.getAttribute(attr);if(saved[attr]===undefined)saved[attr]=sajwaCanonicalText(current);else if(current!==saved[attr]&&current!==sajwaTranslateValue(saved[attr],lang))saved[attr]=sajwaCanonicalText(current);el.setAttribute(attr,sajwaTranslateValue(saved[attr],lang))}})}
+function sajwaTranslateNode(node,lang){
+ if(!node||node.nodeType!==3||node.parentElement?.closest('#qiblaView'))return;
+ const current=node.nodeValue??'',applied=sajwaAppliedText.get(node);
+ let original=sajwaOriginalText.get(node);
+ if(original===undefined||(applied!==undefined&&current!==applied)){original=sajwaCanonicalText(current);sajwaOriginalText.set(node,original)}
+ const clean=original.trim();if(!clean)return;
+ const lead=original.match(/^\\s*/)?.[0]||'',trail=original.match(/\\s*$/)?.[0]||'';
+ const next=lead+sajwaTranslateValue(clean,lang)+trail;
+ if(current!==next)node.nodeValue=next;
+ sajwaAppliedText.set(node,next);
+}
+function sajwaTranslateTree(root=document.body,lang=localStorage.getItem('sajwa-lang')||'en'){
+ if(!root||root.closest?.('#qiblaView'))return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+ while((node=walker.nextNode())){
+  if(node.parentElement?.closest('script,style,#qiblaView,.ayah-ar,.ayah-tr,.dua-ar,.dua-tr,.pronunciation,.daily-arabic,.daily-meaning,.tasbeeh-dhikr'))continue;
+  if(!node.parentElement?.closest('.learn-content'))sajwaTranslateNode(node,lang);
+ }
+ root.querySelectorAll?.('input[placeholder],input[aria-label],button[aria-label],select[aria-label],img[alt],title').forEach(el=>{
+  if(el.closest('#qiblaView'))return;
+  for(const attr of ['placeholder','aria-label','alt','title'])if(el.hasAttribute(attr)){
+   let saved=sajwaOriginalAttrs.get(el);if(!saved){saved={};sajwaOriginalAttrs.set(el,saved)}
+   const current=el.getAttribute(attr);
+   if(saved[attr]===undefined)saved[attr]=sajwaCanonicalText(current);
+   else if(current!==saved[attr]&&current!==sajwaTranslateValue(saved[attr],lang))saved[attr]=sajwaCanonicalText(current);
+   el.setAttribute(attr,sajwaTranslateValue(saved[attr],lang));
+  }
+ });
+}
 let sajwaObserver=null;
 function sajwaEnableTranslation(){if(sajwaObserver)sajwaObserver.disconnect();sajwaTranslateTree(document.body,localStorage.getItem('sajwa-lang')||'en');sajwaObserver=new MutationObserver(records=>{const lang=localStorage.getItem('sajwa-lang')||'en';for(const record of records){if(record.type==='characterData')sajwaTranslateNode(record.target,lang);record.addedNodes?.forEach(n=>{if(n.nodeType===3)sajwaTranslateNode(n,lang);else if(n.nodeType===1)sajwaTranslateTree(n,lang)})}});sajwaObserver.observe(document.body,{subtree:true,childList:true})}
 function dismissIntro(){const el=document.getElementById('appIntro');if(el)el.classList.add('dismissed');try{sessionStorage.setItem('sajwa-intro-seen','1')}catch(e){}}
