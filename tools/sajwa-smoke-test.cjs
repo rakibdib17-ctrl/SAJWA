@@ -77,8 +77,68 @@ const { chromium } = require('playwright');
     throw new Error('Quran English localization regression: ' + JSON.stringify(quranEn));
   }
 
+  // Qibla language must be driven by the single language controller, without
+  // wrappers or delayed callbacks that can restore stale text.
+  await page.evaluate(() => window.openView('qibla'));
   await page.locator('#lang').selectOption('bn');
-  // Qibla localization is temporarily skipped by request; verify other features independently.
+  let qiblaBn = await page.evaluate(() => ({
+    title: document.querySelector('#qiblaView .viewtop h2')?.textContent,
+    bearing: document.getElementById('qiblaBearingLabel')?.textContent,
+    heading: document.getElementById('phoneHeadingLabel')?.textContent,
+    start: document.getElementById('startCompassBtn')?.textContent
+  }));
+  if (qiblaBn.title !== 'কিবলা কম্পাস' || qiblaBn.bearing !== 'কিবলার দিক' || qiblaBn.heading !== 'ফোনের দিক' || qiblaBn.start !== 'কম্পাস চালু করুন') {
+    throw new Error('Qibla Bengali localization regression: ' + JSON.stringify(qiblaBn));
+  }
+  await page.locator('#lang').selectOption('ar');
+  const qiblaAr = await page.evaluate(() => ({
+    title: document.querySelector('#qiblaView .viewtop h2')?.textContent,
+    bearing: document.getElementById('qiblaBearingLabel')?.textContent,
+    start: document.getElementById('startCompassBtn')?.textContent,
+    direction: document.documentElement.dir
+  }));
+  if (qiblaAr.title !== 'بوصلة القبلة' || qiblaAr.bearing !== 'اتجاه القبلة' || qiblaAr.start !== 'تشغيل البوصلة' || qiblaAr.direction !== 'rtl') {
+    throw new Error('Qibla Arabic localization regression: ' + JSON.stringify(qiblaAr));
+  }
+  // Rapid language taps must leave every Qibla label in the final selected language.
+  for (const lang of ['bn','en','ar','bn','en']) {
+    await page.locator('#lang').selectOption(lang);
+  }
+  const qiblaFinal = await page.evaluate(() => ({
+    title: document.querySelector('#qiblaView .viewtop h2')?.textContent,
+    bearing: document.getElementById('qiblaBearingLabel')?.textContent,
+    start: document.getElementById('startCompassBtn')?.textContent,
+    language: localStorage.getItem('sajwa-lang')
+  }));
+  if (qiblaFinal.title !== 'Qibla Compass' || qiblaFinal.bearing !== 'Qibla bearing' || qiblaFinal.start !== 'Start compass' || qiblaFinal.language !== 'en') {
+    throw new Error('Rapid Qibla language switch regression: ' + JSON.stringify(qiblaFinal));
+  }
+
+  // Adhan control must use the selected theme tokens in both states, not a fixed green.
+  await page.evaluate(() => { localStorage.setItem('sajwa-theme','royal'); applySajwaTheme('royal'); });
+  const adhanButton = page.locator('#homeAdhanToggle');
+  const adhanOffBefore = await adhanButton.evaluate(el => getComputedStyle(el).backgroundColor);
+  await adhanButton.click();
+  const adhanOn = await adhanButton.evaluate(el => ({background:getComputedStyle(el).backgroundColor,pressed:el.getAttribute('aria-pressed')}));
+  await adhanButton.click();
+  const adhanOffAfter = await adhanButton.evaluate(el => ({background:getComputedStyle(el).backgroundColor,pressed:el.getAttribute('aria-pressed')}));
+  if (adhanOn.pressed !== 'false' || adhanOffAfter.pressed !== 'true' || adhanOffBefore !== adhanOffAfter.background) {
+    throw new Error('Adhan theme toggle state regression: ' + JSON.stringify({adhanOffBefore,adhanOn,adhanOffAfter}));
+  }
+
+  // Persisted language must be restored on a fresh WebView page load.
+  await page.locator('#lang').selectOption('bn');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForTimeout(350);
+  const reloadState = await page.evaluate(() => ({
+    language: localStorage.getItem('sajwa-lang'),
+    selector: document.getElementById('lang')?.value,
+    title: document.querySelector('#qiblaView .viewtop h2')?.textContent
+  }));
+  if (reloadState.language !== 'bn' || reloadState.selector !== 'bn') {
+    throw new Error('Language persistence after reload regression: ' + JSON.stringify(reloadState));
+  }
+
 
   await page.evaluate(() => window.openView('hadith'));
   await page.waitForTimeout(100);
