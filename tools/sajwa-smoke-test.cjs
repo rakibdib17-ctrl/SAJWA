@@ -4,6 +4,7 @@ const { chromium } = require('playwright');
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   const pageErrors = [];
+  await page.addInitScript(() => { window.__browserErrors = []; window.addEventListener('error', e => window.__browserErrors.push({message:e.message,filename:e.filename,line:e.lineno,column:e.colno,stack:e.error?.stack})); });
   page.on('pageerror', error => pageErrors.push(error.stack || JSON.stringify({name:error.name,message:error.message,fileName:error.fileName,lineNumber:error.lineNumber,columnNumber:error.columnNumber})));
   page.on('console', message => { if (message.type() === 'error') pageErrors.push('console: ' + JSON.stringify({text:message.text(),location:message.location()})); });
   await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
@@ -166,7 +167,8 @@ const { chromium } = require('playwright');
     throw new Error('Language was not restored consistently after reload: ' + JSON.stringify(persistedLanguage));
   }
 
-  if (pageErrors.length) throw new Error('Browser runtime errors:\\n' + pageErrors.join('\\n---\\n'));
+  const browserErrors = await page.evaluate(() => window.__browserErrors || []);
+  if (pageErrors.length || browserErrors.length) throw new Error('Browser runtime errors:\\n' + JSON.stringify({pageErrors,browserErrors}));
   console.log('SAJWA smoke test passed: intro, 12 visibly exclusive feature routes, theme and language controls.');
   await browser.close();
 })().catch(error => {
