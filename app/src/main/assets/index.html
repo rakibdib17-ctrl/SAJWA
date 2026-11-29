@@ -2489,8 +2489,11 @@ body.dark[data-theme] #quranView .mushaf-page-foot{color:var(--muted)!important}
     "A precision-inspired brass navigation instrument":"নির্ভুল দিকনির্দেশনার জন্য তৈরি কম্পাস",
     "Live Qibla lock · The Kaaba marker and red pointer show the Qibla direction. Keep the phone flat for best accuracy.":"লাইভ কিবলা নির্দেশনা · কাবার চিহ্ন ও লাল সূচক কিবলার দিক দেখায়। নির্ভুলতার জন্য ফোন সমতল রাখুন।"
   });
-  Object.assign(sajwaTranslations.bn,bn);
-  Object.assign(sajwaTranslations.en,en);
+  // Rebuild the dictionaries defensively: a prior module may have left either
+  // language map unset during view initialization. Never pass a null target to
+  // Object.assign, which otherwise aborts the Quran view and all later startup.
+  sajwaTranslations.bn=Object.assign({},sajwaTranslations.bn||{},bn);
+  sajwaTranslations.en=Object.assign({},sajwaTranslations.en||{},en);
   const sourceEnglish=value=>String(value||'')
     .replace(/সহিহ বুখারি/g,'Sahih al-Bukhari')
     .replace(/সহিহ মুসলিম/g,'Sahih Muslim')
