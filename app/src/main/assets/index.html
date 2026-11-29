@@ -2522,6 +2522,12 @@ body.dark[data-theme] #quranView .mushaf-page-foot{color:var(--muted)!important}
   // Object.assign, which otherwise aborts the Quran view and all later startup.
   sajwaTranslations.bn=Object.assign({},sajwaTranslations.bn||{},bn);
   sajwaTranslations.en=Object.assign({},sajwaTranslations.en||{},en);
+  // Apply supplemental dictionaries after they are registered. The first setLang()
+  // runs earlier during startup, so persisted Bengali/Arabic would otherwise stay English
+  // on a cold launch until the user manually changes language again.
+  const activeLanguage=localStorage.getItem('sajwa-lang')||'en';
+  sajwaTranslateTree(document.body,activeLanguage);
+  if(typeof translateTasbeehControls==='function')translateTasbeehControls(activeLanguage);
   const sourceEnglish=value=>String(value||'')
     .replace(/সহিহ বুখারি/g,'Sahih al-Bukhari')
     .replace(/সহিহ মুসলিম/g,'Sahih Muslim')
