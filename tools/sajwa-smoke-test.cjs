@@ -119,15 +119,36 @@ const { chromium } = require('playwright');
   await page.evaluate(() => window.openView('home'));
   await page.locator('#homeAdhanToggle').waitFor({ state: 'visible', timeout: 5000 });
 
-  // Adhan control must use the selected theme tokens in both states, not a fixed green.
-  await page.evaluate(() => { localStorage.setItem('sajwa-theme','royal'); applySajwaTheme('royal'); });
+  // Adhan control must use selected theme tokens. Normalize to OFF first so
+  // the test is independent of persisted user settings from earlier sessions.
+  await page.evaluate(() => {
+    localStorage.setItem('sajwa-theme','royal');
+    applySajwaTheme('royal');
+    localStorage.setItem('sajwa-adhan-enabled','0');
+    const setting = document.getElementById('adhanEnabled');
+    if (setting) setting.checked = false;
+    syncHomeAdhanToggle();
+  });
   const adhanButton = page.locator('#homeAdhanToggle');
-  const adhanOffBefore = await adhanButton.evaluate(el => getComputedStyle(el).backgroundColor);
+  const adhanOffBefore = await adhanButton.evaluate(el => {
+    const s = getComputedStyle(el);
+    return {backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,pressed:el.getAttribute('aria-pressed')};
+  });
   await adhanButton.click();
-  const adhanOn = await adhanButton.evaluate(el => ({background:getComputedStyle(el).backgroundColor,pressed:el.getAttribute('aria-pressed')}));
+  const adhanOn = await adhanButton.evaluate(el => {
+    const s = getComputedStyle(el);
+    return {backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,pressed:el.getAttribute('aria-pressed')};
+  });
   await adhanButton.click();
-  const adhanOffAfter = await adhanButton.evaluate(el => ({background:getComputedStyle(el).backgroundColor,pressed:el.getAttribute('aria-pressed')}));
-  if (adhanOn.pressed !== 'false' || adhanOffAfter.pressed !== 'true' || adhanOffBefore !== adhanOffAfter.background) {
+  const adhanOffAfter = await adhanButton.evaluate(el => {
+    const s = getComputedStyle(el);
+    return {backgroundColor:s.backgroundColor,backgroundImage:s.backgroundImage,pressed:el.getAttribute('aria-pressed')};
+  });
+  if (adhanOffBefore.pressed !== 'false' || adhanOn.pressed !== 'true' ||
+      adhanOffAfter.pressed !== 'false' ||
+      !adhanOn.backgroundImage.includes('linear-gradient') ||
+      adhanOffAfter.backgroundImage !== adhanOffBefore.backgroundImage ||
+      adhanOffAfter.backgroundColor !== adhanOffBefore.backgroundColor) {
     throw new Error('Adhan theme toggle state regression: ' + JSON.stringify({adhanOffBefore,adhanOn,adhanOffAfter}));
   }
 
