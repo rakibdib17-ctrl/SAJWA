@@ -129,6 +129,9 @@ const { chromium } = require('playwright');
     if (setting) setting.checked = false;
     syncHomeAdhanToggle();
   });
+  // Theme tokens also transition; wait for the selected theme to settle before
+  // taking the OFF baseline so it is compared against the same rendered theme.
+  await page.waitForTimeout(300);
   const adhanButton = page.locator('#homeAdhanToggle');
   const adhanOffBefore = await adhanButton.evaluate(el => {
     const s = getComputedStyle(el);
