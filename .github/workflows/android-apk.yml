@@ -2,7 +2,7 @@ name: Build SAJWA Android APK
 
 on:
   push:
-    branches: [main, dev/build198-ui-notification-widget, redesign/clean-architecture-v1, rebuild/clean-core-20261129]
+    branches: [main, dev/build198-ui-notification-widget, redesign/clean-architecture-v1, rebuild/clean-core-20261129, fix/prayer-dashboard-root-cause-20261130]
   workflow_dispatch:
 
 permissions:
