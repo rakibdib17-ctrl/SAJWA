@@ -2672,4 +2672,45 @@ body[data-theme] .home-adhan-toggle .home-adhan-state{
 .compass-readout span{font-size:clamp(9px,2.6vw,11px);letter-spacing:.4px;white-space:nowrap}
 @media(max-width:350px){#prayerDashboard #prayerGrid .prayer-cell-glyph{display:none}#prayerDashboard #prayerGrid .prayer-cell-name{font-size:11px!important}}
 </style>
+
+<style id="sajwa-prayer-active-light-contrast-root-fix">
+/*
+ * Root fix for the light-theme upcoming-prayer tile.
+ * Older global rules target every span inside .prayer-cell and later
+ * theme patches compete with those selectors. Scope the final state to
+ * the active card and explicitly style each semantic child.
+ */
+body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active{
+  color:#fff8e8!important;
+  background:linear-gradient(145deg,#0b4938 0%,#11634b 58%,#16765a 100%)!important;
+  border:1.5px solid #d7b46b!important;
+}
+body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-top{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+}
+body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-name,
+body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-time{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  color:#fffaf0!important;-webkit-text-fill-color:#fffaf0!important;
+}
+body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-glyph{
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  color:#f6e5b6!important;-webkit-text-fill-color:#f6e5b6!important;
+  background:rgba(215,180,107,.22)!important;
+  border:1px solid rgba(246,229,182,.48)!important;
+}
+body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-state{
+  display:inline-flex!important;visibility:visible!important;opacity:1!important;
+  color:#17382d!important;-webkit-text-fill-color:#17382d!important;
+  background:#d7b46b!important;
+}
+/* Keep the non-active cards readable after any theme/language re-render. */
+body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell:not(.active) .prayer-cell-name{
+  color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;
+}
+body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell:not(.active) .prayer-cell-time{
+  color:var(--sajwa-primary)!important;-webkit-text-fill-color:var(--sajwa-primary)!important;
+}
+</style>
+
 </body></html>
