@@ -2690,3 +2690,17 @@ html[lang="ar"] #prayerDashboard .prayer-count-wrap{text-align:left}
 @media(prefers-reduced-motion:reduce){#prayerDashboard *{transition:none!important}}
 </style>
 </body></html>
+
+<style id="sajwa-prayer-next-card-contrast-fix">
+/* Keep the upcoming prayer tile highlighted above the general themed tile rules. */
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.active,
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.current,
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.next{
+ background:linear-gradient(145deg,var(--sajwa-primary-2),var(--sajwa-primary))!important;
+ border-color:var(--sajwa-accent)!important;
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--sajwa-accent) 22%,transparent),0 8px 18px var(--sajwa-glow)!important;
+}
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.active :is(.prayer-cell-name,.prayer-cell-time,.prayer-cell-state,.prayer-cell-glyph),
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.current :is(.prayer-cell-name,.prayer-cell-time,.prayer-cell-state,.prayer-cell-glyph),
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.next :is(.prayer-cell-name,.prayer-cell-time,.prayer-cell-state,.prayer-cell-glyph){color:var(--sajwa-on-primary)!important}
+</style>
