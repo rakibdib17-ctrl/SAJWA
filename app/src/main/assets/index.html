@@ -2163,19 +2163,26 @@ const salahDuaRows=[
 function showHijri(){try{$('hijriDate').textContent=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{dateStyle:'full'}).format(new Date())}catch(e){$('hijriDate').textContent='Hijri calendar unavailable on this device'}}
 const dailyReflections=[
 {kind:'QURAN · আয়াত',ar:'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',bn:'জেনে রাখো, আল্লাহর স্মরণেই অন্তরসমূহ প্রশান্তি লাভ করে।',en:'Surely, in the remembrance of Allah do hearts find comfort.',ref:'Quran 13:28'},
-{kind:'QURAN · আয়াত',ar:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',bn:'নিশ্চয়ই কষ্টের সঙ্গে স্বস্তি রয়েছে। নিশ্চয়ই কষ্টের সঙ্গে স্বস্তি রয়েছে।',en:'So, surely with hardship comes ease. Surely with hardship comes ease.',ref:'Quran 94:5–6'},
+{kind:'QURAN · আয়াত',ar:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',bn:'নিশ্চয়ই কষ্টের সঙ্গে স্বস্তি রয়েছে।',en:'Indeed, with hardship comes ease.',ref:'Quran 94:5–6'},
 {kind:'QURAN · আয়াত',ar:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',bn:'আল্লাহ কোনো ব্যক্তিকে তার সাধ্যের বাইরে দায়িত্ব দেন না।',en:'Allah does not burden a soul beyond what it can bear.',ref:'Quran 2:286'},
-{kind:'HADITH · সহিহ মুসলিম',ar:'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ',bn:'যে ব্যক্তি জ্ঞান অর্জনের উদ্দেশ্যে কোনো পথে চলে, আল্লাহ তার জন্য জান্নাতের পথ সহজ করে দেন।',en:'Whoever follows a path seeking knowledge, Allah makes a path to Paradise easy for them.',ref:'Sahih Muslim 2699a'},
-{kind:'HADITH · সহিহ বুখারি',ar:'أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ',bn:'আল্লাহর কাছে সবচেয়ে প্রিয় আমল হলো যা নিয়মিত করা হয়, যদিও তা অল্প হয়।',en:'The deeds most beloved to Allah are those done consistently, even if they are few.',ref:'Sahih al-Bukhari 6464'}
+{kind:'QURAN · আয়াত',ar:'قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنْفُسِهِمْ لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ',bn:'বলুন, হে আমার বান্দারা! তোমরা আল্লাহর রহমত থেকে নিরাশ হয়ো না।',en:'Do not despair of the mercy of Allah.',ref:'Quran 39:53 (excerpt)'},
+{kind:'QURAN · আয়াত',ar:'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ',bn:'তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব। আমার প্রতি কৃতজ্ঞ হও।',en:'Remember Me; I will remember you. Be grateful to Me.',ref:'Quran 2:152'},
+{kind:'QURAN · আয়াত',ar:'وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنْتُمُ الْأَعْلَوْنَ إِنْ كُنْتُمْ مُؤْمِنِينَ',bn:'তোমরা হীনবল হয়ো না এবং দুঃখিত হয়ো না; মুমিন হলে তোমরাই বিজয়ী হবে।',en:'Do not lose heart or grieve; you will have the upper hand if you are believers.',ref:'Quran 3:139'},
+{kind:'QURAN · আয়াত',ar:'وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ',bn:'যে আল্লাহকে ভয় করে, আল্লাহ তার জন্য উত্তরণের পথ করে দেন এবং ধারণাতীত উৎস থেকে রিজিক দেন।',en:'Whoever is mindful of Allah, He makes a way out for them and provides from unexpected sources.',ref:'Quran 65:2–3 (excerpt)'},
+{kind:'HADITH · সহিহ বুখারি',ar:'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',bn:'নিশ্চয়ই সকল কাজের ফল নিয়তের ওপর নির্ভরশীল।',en:'Actions are judged by intentions.',ref:'Sahih al-Bukhari 1'},
+{kind:'HADITH · সহিহ বুখারি',ar:'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّىٰ يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',bn:'তোমাদের কেউ প্রকৃত মুমিন হবে না, যতক্ষণ না নিজের জন্য যা পছন্দ করে, তার ভাইয়ের জন্যও তা পছন্দ করে।',en:'None of you truly believes until he loves for his brother what he loves for himself.',ref:'Sahih al-Bukhari 13'},
+{kind:'HADITH · সহিহ বুখারি',ar:'فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ',bn:'যে আল্লাহ ও শেষ দিনের প্রতি ঈমান রাখে, সে যেন ভালো কথা বলে অথবা নীরব থাকে।',en:'Whoever believes in Allah and the Last Day should speak good or remain silent.',ref:'Sahih al-Bukhari 6018'},
+{kind:'HADITH · সহিহ মুসলিম',ar:'وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ',bn:'বান্দা যতক্ষণ তার ভাইয়ের সাহায্যে থাকে, আল্লাহ ততক্ষণ তাকে সাহায্য করেন।',en:'Allah helps the servant as long as the servant helps his brother.',ref:'Sahih Muslim 2699'},
+{kind:'HADITH · সহিহ মুসলিম',ar:'الرَّاحِمُونَ يَرْحَمُهُمُ الرَّحْمَٰنُ',bn:'দয়াশীলদের প্রতি পরম করুণাময় আল্লাহ দয়া করেন।',en:'The Most Merciful shows mercy to those who are merciful.',ref:'Jami at-Tirmidhi 1924 · Sahih'}
 ];
 dailyReflectionsReady=true;
 function updateDailyReflection(){
- const slot=Math.floor(Date.now()/300000)%dailyReflections.length,d=dailyReflections[slot],lang=localStorage.getItem('sajwa-lang')||'en';
+ const slot=Math.floor(Date.now()/120000)%dailyReflections.length,d=dailyReflections[slot],lang=localStorage.getItem('sajwa-lang')||'en';
  $('dailyKind').textContent=d.kind;$('dailyArabic').textContent=d.ar;
  $('dailyMeaning').textContent=lang==='bn'?d.bn:d.en;$('dailyMeaning').setAttribute('lang',lang==='bn'?'bn':'en');
  $('dailyReference').textContent=d.ref;
 }
-updateDailyReflection();setInterval(updateDailyReflection,300000);
+updateDailyReflection();setInterval(updateDailyReflection,120000);
 function closeModal(){$('modal').classList.remove('open')}
 function testAdhan(){if(window.SajwaNative){SajwaNative.testAdhan();$('adhanStatus').textContent='Starting SAJWA Adhan…'}else $('adhanStatus').textContent='Adhan playback requires the Android app.'}
 function stopAdhan(){if(window.SajwaNative)SajwaNative.stopAdhan();$('adhanStatus').textContent='Adhan stopped.'}
@@ -2704,4 +2711,16 @@ body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.next{
 body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.active :is(.prayer-cell-name,.prayer-cell-time,.prayer-cell-state,.prayer-cell-glyph),
 body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.current :is(.prayer-cell-name,.prayer-cell-time,.prayer-cell-state,.prayer-cell-glyph),
 body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.next :is(.prayer-cell-name,.prayer-cell-time,.prayer-cell-state,.prayer-cell-glyph){color:var(--sajwa-on-primary)!important}
+</style>
+
+<style>
+/* Daily reflection card: compact height only; no other home cards changed. */
+.daily-reflection{min-height:0!important;padding:13px 15px!important;gap:8px!important}
+.daily-reflection:before{inset:6px!important;border-radius:15px!important}
+.daily-reflection-copy{width:100%;max-width:none!important}
+.daily-arabic{font-size:23px!important;line-height:1.65!important;margin:5px 0!important}
+.daily-meaning{font-size:14px!important;line-height:1.65!important;margin:5px 0 3px!important}
+.daily-reference{margin-top:4px!important}
+.daily-next{margin-top:3px!important}
+@media(max-width:760px){.daily-reflection{padding:12px 13px!important}.daily-arabic{font-size:21px!important;line-height:1.6!important}.daily-meaning{font-size:13px!important;line-height:1.65!important}}
 </style>
