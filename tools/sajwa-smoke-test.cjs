@@ -16,13 +16,15 @@ const { chromium } = require('playwright');
     const dialog = page.locator('#sajwaLanguageRestartPrompt');
     await dialog.waitFor({ state: 'visible', timeout: 3000 });
     const labels = { en: 'Yes, restart', bn: 'হ্যাঁ, রিস্টার্ট করুন', ar: 'نعم، أعد التشغيل' };
-    await dialog.getByRole('button', { name: labels[language] }).click({ noWaitAfter: true });
-    // The browser harness has no Android bridge, so the app falls back to
-    // window.location.reload(). Do not depend on Playwright's navigation
-    // lifecycle event: wait for the persisted choice, then force a clean
-    // reload to verify that the selected language is restored.
+    // Simulate the Android bridge so the real confirmation handler can be
+    // asserted without racing a browser navigation against localStorage.
+    await page.evaluate(() => {
+      window.__sajwaRestartRequested = false;
+      window.SajwaNative = { restartApp: () => { window.__sajwaRestartRequested = true; } };
+    });
+    await dialog.getByRole('button', { name: labels[language] }).click();
     await page.waitForFunction(
-      expected => localStorage.getItem('sajwa-lang') === expected,
+      expected => localStorage.getItem('sajwa-lang') === expected && window.__sajwaRestartRequested === true,
       language,
       { timeout: 5000 }
     );
