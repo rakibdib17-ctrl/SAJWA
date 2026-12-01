@@ -2071,7 +2071,51 @@ function translateTasbeehControls(lang){const select=$('dhikrPreset');document.q
 "Back":"رجوع","Al-Quran":"القرآن الكريم","Read, reflect and listen":"اقرأ وتدبر واستمع","Search surah...":"ابحث عن سورة...","Select a Surah":"اختر سورة","The Noble Quran":"القرآن الكريم","Surah view":"عرض السورة","Mushaf pages":"صفحات المصحف","← Previous":"← السابق","Next →":"التالي →","Hadith Library":"مكتبة الحديث","Explore the Prophetic tradition":"تعرّف على السنة النبوية","THE SIX MAJOR COLLECTIONS":"المجموعات الست الكبرى","Knowledge with its source.":"العلم من مصادره الموثوقة","Choose a collection to browse. Every narration must retain its collection, book, hadith number and grading where supplied.":"اختر مجموعة للتصفح. يجب أن يتضمن كل حديث اسم المجموعة والكتاب ورقم الحديث ودرجته عند توفرها.","Tasbeeh":"التسبيح","Personal dhikr counter and daily target":"عداد الأذكار الشخصي والهدف اليومي","SAJWA · DIGITAL TASBEEH":"سجوى · مسبحة رقمية","SESSION ACTIVE":"الجلسة نشطة","TOTAL REMEMBRANCE":"مجموع الأذكار","KEEP GOING":"واصل الذكر","Daily target: 100":"الهدف اليومي: ١٠٠","Write your own dhikr":"اكتب ذكرك الخاص","Custom dhikr…":"ذكر مخصص…","Qibla Compass":"بوصلة القبلة","A precision-inspired brass navigation instrument":"بوصلة دقيقة لتحديد الاتجاه","Home":"الرئيسية","Quran":"القرآن","Hadith":"الحديث","Qibla":"القبلة","Prayer":"الصلاة","Sahih al-Bukhari":"صحيح البخاري","Sahih Muslim":"صحيح مسلم","Sunan Abu Dawud":"سنن أبي داود","Jami at-Tirmidhi":"جامع الترمذي","Sunan an-Nasai":"سنن النسائي","Sunan Ibn Majah":"سنن ابن ماجه"
 };
 let sajwaQiblaStatus='idle';
-function setLang(v){if(!['en','bn','ar'].includes(v))v='en';try{localStorage.setItem('sajwa-lang',v)}catch(e){}document.documentElement.lang=v;document.documentElement.dir=v==='ar'?'rtl':'ltr';const selector=$('lang');if(selector&&selector.value!==v)selector.value=v;const settingsSelector=$('settingsLanguage');if(settingsSelector&&settingsSelector.value!==v)settingsSelector.value=v;$('welcome').textContent=words[v].welcome;$('intro').textContent=words[v].intro;if(sajwaObserver)sajwaObserver.disconnect();sajwaTranslateTree(document.body,v);sajwaApplyQuranQiblaLabels(v);translateTasbeehControls(v);if(dailyReflectionsReady)updateDailyReflection();if(document.getElementById('learnContent')&&document.getElementById('learnView')?.classList.contains('active'))showLearnTab(window.sajwaLearnTab||'kalima');if(sajwaObserver)sajwaObserver.observe(document.body,{subtree:true,childList:true});window.dispatchEvent(new CustomEvent('sajwa:languagechange',{detail:{language:v}}));applyQiblaLanguage(v);if(typeof renderPrayerDashboard==='function'&&prayerData)renderPrayerDashboard();}
+function showLanguageRestartPrompt(targetLanguage){
+ const currentLanguage=localStorage.getItem('sajwa-lang')||'en';
+ if(targetLanguage===currentLanguage)return;
+ document.getElementById('sajwaLanguageRestartPrompt')?.remove();
+ const copy={
+  en:{title:'Restart required',message:'To apply the language change, SAJWA needs to restart once. Would you like to restart now?',yes:'Yes, restart',no:'No'},
+  bn:{title:'রিস্টার্ট প্রয়োজন',message:'ভাষা পরিবর্তন কার্যকর করতে SAJWA একবার রিস্টার্ট করতে হবে। আপনি কি এখন রিস্টার্ট করতে চান?',yes:'হ্যাঁ, রিস্টার্ট করুন',no:'না'},
+  ar:{title:'إعادة التشغيل مطلوبة',message:'لتطبيق تغيير اللغة، يحتاج تطبيق SAJWA إلى إعادة التشغيل مرة واحدة. هل تريد إعادة التشغيل الآن؟',yes:'نعم، أعد التشغيل',no:'لا'}
+ };
+ const t=copy[targetLanguage]||copy.en;
+ const overlay=document.createElement('div');
+ overlay.id='sajwaLanguageRestartPrompt';
+ overlay.setAttribute('role','dialog');
+ overlay.setAttribute('aria-modal','true');
+ overlay.setAttribute('lang',targetLanguage);
+ overlay.dir=targetLanguage==='ar'?'rtl':'ltr';
+ overlay.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(4,20,15,.72);backdrop-filter:blur(5px)';
+ const panel=document.createElement('div');
+ panel.style.cssText='width:min(420px,100%);padding:24px;border-radius:22px;background:var(--surface,#fffefa);color:var(--ink,#1b2a23);box-shadow:0 24px 70px rgba(0,0,0,.32);font-family:inherit';
+ const heading=document.createElement('h3');
+ heading.textContent=t.title;
+ heading.style.cssText='margin:0 0 12px;font-size:19px;font-weight:800';
+ const message=document.createElement('p');
+ message.textContent=t.message;
+ message.style.cssText='margin:0 0 22px;font-size:15px;line-height:1.8';
+ const actions=document.createElement('div');
+ actions.style.cssText='display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap';
+ const no=document.createElement('button');
+ no.type='button';no.textContent=t.no;
+ no.style.cssText='min-height:44px;padding:10px 18px;border:1px solid var(--line,#e7e8df);border-radius:12px;background:var(--soft,#edf1eb);color:var(--ink,#1b2a23);font:inherit;font-weight:700';
+ const yes=document.createElement('button');
+ yes.type='button';yes.textContent=t.yes;
+ yes.style.cssText='min-height:44px;padding:10px 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#f0dfb5,#c5a66b);color:#18352a;font:inherit;font-weight:800';
+ no.addEventListener('click',()=>{overlay.remove();const selected=$('lang');if(selected)selected.value=currentLanguage;const settings=$('settingsLanguage');if(settings)settings.value=currentLanguage});
+ yes.addEventListener('click',()=>{
+  try{localStorage.setItem('sajwa-lang',targetLanguage)}catch(e){}
+  overlay.remove();
+  try{
+   if(window.SajwaNative&&typeof SajwaNative.restartApp==='function')SajwaNative.restartApp();
+   else window.location.reload();
+  }catch(e){window.location.reload()}
+ });
+ actions.append(no,yes);panel.append(heading,message,actions);overlay.append(panel);document.body.append(overlay);yes.focus();
+}
+function setLang(v,confirmed=false){if(!['en','bn','ar'].includes(v))v='en';const previous=localStorage.getItem('sajwa-lang')||'en';if(v!==previous&&!confirmed){showLanguageRestartPrompt(v);return}try{localStorage.setItem('sajwa-lang',v)}catch(e){}document.documentElement.lang=v;document.documentElement.dir=v==='ar'?'rtl':'ltr';const selector=$('lang');if(selector&&selector.value!==v)selector.value=v;const settingsSelector=$('settingsLanguage');if(settingsSelector&&settingsSelector.value!==v)settingsSelector.value=v;$('welcome').textContent=words[v].welcome;$('intro').textContent=words[v].intro;if(sajwaObserver)sajwaObserver.disconnect();sajwaTranslateTree(document.body,v);sajwaApplyQuranQiblaLabels(v);translateTasbeehControls(v);if(dailyReflectionsReady)updateDailyReflection();if(document.getElementById('learnContent')&&document.getElementById('learnView')?.classList.contains('active'))showLearnTab(window.sajwaLearnTab||'kalima');if(sajwaObserver)sajwaObserver.observe(document.body,{subtree:true,childList:true});window.dispatchEvent(new CustomEvent('sajwa:languagechange',{detail:{language:v}}));applyQiblaLanguage(v);if(typeof renderPrayerDashboard==='function'&&prayerData)renderPrayerDashboard();}
 const savedSajwaLang=localStorage.getItem('sajwa-lang')||'en';const initialSajwaLang=['en','bn','ar'].includes(savedSajwaLang)?savedSajwaLang:'en';$('lang').value=initialSajwaLang;setLang(initialSajwaLang);sajwaEnableTranslation();playIntro();$('lang').onchange=e=>setLang(e.target.value);
 function setTheme(d){const enabled=!!d;document.body.classList.toggle('dark',enabled);document.documentElement.style.colorScheme=enabled?'dark':'light';$('theme').textContent=enabled?'☀':'☾';$('theme').setAttribute('aria-label',enabled?'Switch to light mode':'Switch to dark mode');try{localStorage.setItem('sajwa-dark',enabled?'1':'0')}catch(e){}if(window.syncSettingsControls)syncSettingsControls()}
 let savedTheme='0';try{savedTheme=localStorage.getItem('sajwa-dark')||'0'}catch(e){}setTheme(savedTheme==='1');$('theme').addEventListener('click',()=>setTheme(!document.body.classList.contains('dark')));
