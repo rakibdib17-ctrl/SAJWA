@@ -6,6 +6,45 @@ const { chromium } = require('playwright');
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.stack || error.message));
   await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
+
+  // Language changes now require confirmation and a full WebView restart.
+  // Exercise the real prompt flow rather than changing the DOM language directly.
+  async function selectLanguage(language) {
+    const current = await page.evaluate(() => localStorage.getItem('sajwa-lang') || 'en');
+    await page.locator('#lang').selectOption(language);
+    if (language === current) return;
+    const dialog = page.locator('#sajwaLanguageRestartPrompt');
+    await dialog.waitFor({ state: 'visible', timeout: 3000 });
+    const labels = { en: 'Yes, restart', bn: 'হ্যাঁ, রিস্টার্ট করুন', ar: 'نعم، أعد التشغيل' };
+    const navigation = page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 7000 });
+    await dialog.getByRole('button', { name: labels[language] }).click();
+    await navigation;
+    await page.evaluate(() => dismissIntro());
+    const restored = await page.evaluate(() => ({
+      language: localStorage.getItem('sajwa-lang'),
+      selector: document.getElementById('lang')?.value
+    }));
+    if (restored.language !== language || restored.selector !== language) {
+      throw new Error('Language was not restored after confirmed restart: ' + JSON.stringify(restored));
+    }
+  }
+
+  // "No" must cancel the change and retain the previously selected language.
+  await page.locator('#lang').selectOption('bn');
+  const cancelDialog = page.locator('#sajwaLanguageRestartPrompt');
+  await cancelDialog.waitFor({ state: 'visible', timeout: 3000 });
+  const cancelCopy = await cancelDialog.innerText();
+  if (!cancelCopy.includes('রিস্টার্ট') || !cancelCopy.includes('হ্যাঁ')) {
+    throw new Error('Bengali restart confirmation copy is missing: ' + cancelCopy);
+  }
+  await cancelDialog.getByRole('button', { name: 'না' }).click();
+  const cancelled = await page.evaluate(() => ({
+    language: localStorage.getItem('sajwa-lang'),
+    selector: document.getElementById('lang')?.value
+  }));
+  if (cancelled.language !== 'en' || cancelled.selector !== 'en') {
+    throw new Error('Cancelling language change did not retain previous language: ' + JSON.stringify(cancelled));
+  }
   await page.waitForTimeout(2400);
 
   const introState = await page.locator('#appIntro').evaluate(el => ({
@@ -44,15 +83,15 @@ const { chromium } = require('playwright');
   }
 
   await page.locator('#theme').click();
-  await page.locator('#lang').selectOption('bn');
+  await selectLanguage('bn');
   await page.waitForTimeout(100);
-  await page.locator('#lang').selectOption('en');
+  await selectLanguage('en');
   await page.waitForTimeout(100);
 
 
   // Focused regression checks for the reported language, Quran theme and prayer issues.
   await page.evaluate(() => { localStorage.setItem('sajwa-theme','royal'); applySajwaTheme('royal'); setTheme(true); });
-  await page.locator('#lang').selectOption('bn');
+  await selectLanguage('bn');
   await page.evaluate(() => window.openView('quran'));
   await page.waitForTimeout(250);
   const quranBn = await page.evaluate(() => ({
@@ -66,7 +105,7 @@ const { chromium } = require('playwright');
     throw new Error('Quran Bengali localization regression: ' + JSON.stringify(quranBn));
   }
   if (quranBn.royal !== 'royal') throw new Error('Royal theme was not retained on Quran view.');
-  await page.locator('#lang').selectOption('en');
+  await selectLanguage('en');
   await page.waitForTimeout(100);
   const quranEn = await page.evaluate(() => ({
     notice: document.querySelector('#quranView .notice')?.textContent || '',
@@ -80,7 +119,7 @@ const { chromium } = require('playwright');
   // Qibla language must be driven by the single language controller, without
   // wrappers or delayed callbacks that can restore stale text.
   await page.evaluate(() => window.openView('qibla'));
-  await page.locator('#lang').selectOption('bn');
+  await selectLanguage('bn');
   let qiblaBn = await page.evaluate(() => ({
     title: document.querySelector('#qiblaView .viewtop h2')?.textContent,
     bearing: document.getElementById('qiblaBearingLabel')?.textContent,
@@ -90,7 +129,7 @@ const { chromium } = require('playwright');
   if (qiblaBn.title !== 'কিবলা কম্পাস' || qiblaBn.bearing !== 'কিবলার দিক' || qiblaBn.heading !== 'ফোনের দিক' || qiblaBn.start !== 'কম্পাস চালু করুন') {
     throw new Error('Qibla Bengali localization regression: ' + JSON.stringify(qiblaBn));
   }
-  await page.locator('#lang').selectOption('ar');
+  await selectLanguage('ar');
   const qiblaAr = await page.evaluate(() => ({
     title: document.querySelector('#qiblaView .viewtop h2')?.textContent,
     bearing: document.getElementById('qiblaBearingLabel')?.textContent,
@@ -160,7 +199,7 @@ const { chromium } = require('playwright');
   }
 
   // Persisted language must be restored on a fresh WebView page load.
-  await page.locator('#lang').selectOption('bn');
+  await selectLanguage('bn');
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForTimeout(350);
   const reloadState = await page.evaluate(() => ({
@@ -188,7 +227,7 @@ const { chromium } = require('playwright');
   await page.evaluate(() => window.openView('learn'));
   await page.evaluate(() => showLearnTab('daily'));
   await page.waitForTimeout(100);
-  await page.locator('#lang').selectOption('en');
+  await selectLanguage('en');
   await page.evaluate(() => showLearnTab('daily'));
   const learnSource = await page.locator('#learnContent .learn-source').first().innerText();
   if (!learnSource.startsWith('Source:') || !learnSource.includes('Sahih al-Bukhari')) {
@@ -208,7 +247,7 @@ const { chromium } = require('playwright');
   if (prayerCards !== 6 || prayerLabels.some(x => !x.trim())) {
     throw new Error('Prayer schedule must render six named cards: ' + JSON.stringify({prayerCards,prayerLabels}));
   }
-  await page.locator('#lang').selectOption('bn');
+  await selectLanguage('bn');
   await page.waitForTimeout(100);
   const prayerBn = await page.locator('#prayerGrid .prayer-cell-name').allTextContents();
   if (prayerBn[0] !== 'ফজর' || prayerBn[4] !== 'মাগরিব') {
