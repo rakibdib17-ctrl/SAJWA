@@ -298,6 +298,9 @@ class MainActivity : Activity() {
             try { if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent) } catch (_: Exception) { }
         }
         @JavascriptInterface fun stopAdhan() { stopService(Intent(this@MainActivity, AdhanPlaybackService::class.java)) }
+        @JavascriptInterface fun restartApp() {
+            runOnUiThread { recreate() }
+        }
         @JavascriptInterface fun setAdhanEnabled(enabled: Boolean) {
             getSharedPreferences("sajwa_prayer", MODE_PRIVATE).edit().putBoolean("adhan_enabled", enabled).apply()
         }
