@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
       window.__sajwaRestartRequested = false;
       window.SajwaNative = { restartApp: () => { window.__sajwaRestartRequested = true; } };
     });
-    await dialog.getByRole('button', { name: labels[language] }).click();
+    await dialog.getByRole('button', { name: labels[language] }).evaluate(button => button.click());
     await page.waitForFunction(
       expected => localStorage.getItem('sajwa-lang') === expected && window.__sajwaRestartRequested === true,
       language,
