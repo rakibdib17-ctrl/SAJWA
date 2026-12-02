@@ -11,7 +11,8 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
   page.setDefaultTimeout(15000);
   page.setDefaultNavigationTimeout(15000);
   const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.stack || error.message));
+  page.on('pageerror', error => { pageErrors.push(error.stack || error.message); console.error('[pageerror]', error.stack || error.message); });
+  page.on('console', msg => { if (msg.type() === 'error') console.error('[browser-console]', msg.text()); });
   console.log('[smoke] opening app');
   await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
   console.log('[smoke] app loaded');
@@ -19,11 +20,14 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
   // Language changes now require confirmation and a full WebView restart.
   // Exercise the real prompt flow rather than changing the DOM language directly.
   async function selectLanguage(language) {
+    console.log('[smoke] selectLanguage start:', language);
     const current = await page.evaluate(() => localStorage.getItem('sajwa-lang') || 'en');
     await page.locator('#lang').selectOption(language);
+    console.log('[smoke] language selected:', language, 'previous:', current);
     if (language === current) return;
     const dialog = page.locator('#sajwaLanguageRestartPrompt');
     await dialog.waitFor({ state: 'visible', timeout: 3000 });
+    console.log('[smoke] language prompt visible:', language);
     const labels = { en: 'Yes, restart', bn: 'হ্যাঁ, রিস্টার্ট করুন', ar: 'نعم، أعد التشغيل' };
     // Simulate the Android bridge so the real confirmation handler can be
     // asserted without racing a browser navigation against localStorage.
@@ -32,13 +36,17 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
       window.SajwaNative = { restartApp: () => { window.__sajwaRestartRequested = true; } };
     });
     await dialog.getByRole('button', { name: labels[language] }).evaluate(button => button.click());
+    console.log('[smoke] language Yes clicked:', language);
     await page.waitForFunction(
       expected => localStorage.getItem('sajwa-lang') === expected && window.__sajwaRestartRequested === true,
       language,
       { timeout: 5000 }
     );
+    console.log('[smoke] waiting for simulated restart:', language);
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 10000 });
+    console.log('[smoke] page reloaded after language:', language);
     await page.evaluate(() => dismissIntro());
+    console.log('[smoke] intro dismissed after language:', language);
     const restored = await page.evaluate(() => ({
       language: localStorage.getItem('sajwa-lang'),
       selector: document.getElementById('lang')?.value
@@ -104,10 +112,14 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
   }
 
   console.log('[smoke] routes passed; testing language and theme');
+  console.log('[smoke] theme click starting');
   await page.locator('#theme').click();
+  console.log('[smoke] theme click complete');
   await selectLanguage('bn');
+  console.log('[smoke] first language change complete');
   await page.waitForTimeout(100);
   await selectLanguage('en');
+  console.log('[smoke] second language change complete');
   await page.waitForTimeout(100);
 
 
