@@ -177,7 +177,10 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
   }
   // Rapid language taps must leave every Qibla label in the final selected language.
   for (const lang of ['bn','en','ar','bn','en']) {
-    await page.locator('#lang').selectOption(lang);
+    // Every selection must go through the confirmation prompt and simulated
+    // WebView restart; raw selectOption() only opens the prompt and is cancelled
+    // by the next selection, so it cannot represent a confirmed language change.
+    await selectLanguage(lang);
   }
   const qiblaFinal = await page.evaluate(() => ({
     title: document.querySelector('#qiblaView .viewtop h2')?.textContent,
