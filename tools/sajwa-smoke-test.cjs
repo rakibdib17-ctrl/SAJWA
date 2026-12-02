@@ -276,12 +276,17 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
     throw new Error('Daily dua English source/reference regression: ' + learnSource);
   }
 
+  // Confirm Bengali first (this simulates a real WebView restart). Native
+  // Android sends prayer data again after the restarted page is ready, so seed
+  // the browser test fixture only after the reload rather than before it.
+  await selectLanguage('bn');
   await page.evaluate(() => {
     prayerData = { times: [
       {name:'Fajr',time:'05:23 AM'}, {name:'Sunrise',time:'06:42 AM'},
       {name:'Dhuhr',time:'12:10 PM'}, {name:'Asr',time:'03:12 PM'},
       {name:'Maghrib',time:'05:32 PM'}, {name:'Isha',time:'06:50 PM'}
     ]};
+    window.prayerData = prayerData;
     renderPrayerDashboard();
   });
   const prayerCards = await page.locator('#prayerGrid .prayer-cell').count();
@@ -289,8 +294,6 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
   if (prayerCards !== 6 || prayerLabels.some(x => !x.trim())) {
     throw new Error('Prayer schedule must render six named cards: ' + JSON.stringify({prayerCards,prayerLabels}));
   }
-  await selectLanguage('bn');
-  await page.waitForTimeout(100);
   const prayerBn = await page.locator('#prayerGrid .prayer-cell-name').allTextContents();
   if (prayerBn[0] !== 'ফজর' || prayerBn[4] !== 'মাগরিব') {
     throw new Error('Prayer schedule Bengali labels regression: ' + JSON.stringify(prayerBn));
