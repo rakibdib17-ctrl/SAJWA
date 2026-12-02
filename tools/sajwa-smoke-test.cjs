@@ -1,8 +1,13 @@
 const { chromium } = require('playwright');
 
+// Fail fast instead of allowing a stuck browser interaction to consume the full runner timeout.
+const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceeded 180 seconds; aborting with a diagnostic timeout.'); process.exit(1); }, 180000);
+
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  page.setDefaultTimeout(15000);
+  page.setDefaultNavigationTimeout(15000);
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.stack || error.message));
   await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
@@ -266,8 +271,10 @@ const { chromium } = require('playwright');
 
   if (pageErrors.length) throw new Error('Browser runtime errors:\\n' + pageErrors.join('\\n---\\n'));
   console.log('SAJWA smoke test passed: intro, 12 visibly exclusive feature routes, theme and language controls.');
+  clearTimeout(smokeWatchdog);
   await browser.close();
 })().catch(error => {
+  clearTimeout(smokeWatchdog);
   console.error(error);
   process.exit(1);
 });
