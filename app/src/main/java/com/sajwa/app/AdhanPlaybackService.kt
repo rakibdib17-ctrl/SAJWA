@@ -5,16 +5,13 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.content.Intent
 import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import java.io.File
 
 class AdhanPlaybackService : Service() {
     private var player: MediaPlayer? = null
@@ -58,11 +55,8 @@ class AdhanPlaybackService : Service() {
 
         try {
             player?.release()
-            val localFile = File(getExternalFilesDir(android.os.Environment.DIRECTORY_MUSIC), "sajwa_adhan.mp3")
-            val uri = if (localFile.exists() && localFile.length() > 0) Uri.fromFile(localFile)
-                else intent?.getStringExtra("audio_uri")?.let { Uri.parse(it) }
-                ?: Uri.parse("android.resource://$packageName/" + R.raw.adhan)
-            player = MediaPlayer().apply {
+            val audioResource = if (prayer.equals("Fajr", ignoreCase = true)) R.raw.adhan_fajr else R.raw.adhan
+            player = MediaPlayer.create(this, audioResource)?.apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ALARM)
@@ -71,10 +65,8 @@ class AdhanPlaybackService : Service() {
                 )
                 setOnCompletionListener { stopSelf() }
                 setOnErrorListener { _, _, _ -> stopSelf(); true }
-                setDataSource(this@AdhanPlaybackService, uri)
-                setOnPreparedListener { it.start() }
-                prepareAsync()
-            }
+                start()
+            } ?: run { stopSelf(); null }
         } catch (_: Exception) {
             stopSelf()
         }

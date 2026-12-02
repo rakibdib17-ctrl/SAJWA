@@ -24,24 +24,29 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Fetch selected Adhan audio
+      - name: Fetch selected Adhan audio files
         run: |
-          mkdir -p app/src/main/res/raw
-          curl -fL --retry 3 --retry-all-errors 'https://download.tvquran.com/download/TvQuran.com__Athan/TvQuran.com__08.athan.mp3' -o app/src/main/res/raw/adhan.mp3
-          test -s app/src/main/res/raw/adhan.mp3
-          file app/src/main/res/raw/adhan.mp3
-      - name: Trim final 8.75 seconds from Adhan audio
+          mkdir -p app/src/main/res/raw /tmp/sajwa-adhan
+          curl -fL --retry 3 --retry-all-errors 'https://github.com/user-attachments/files/35746467/adhan-audio.zip' -o /tmp/sajwa-adhan/adhan-audio.zip
+          unzip -o /tmp/sajwa-adhan/adhan-audio.zip -d /tmp/sajwa-adhan
+          test -s /tmp/sajwa-adhan/Nasser_al_Qatami_Adhan.mp3
+          test -s /tmp/sajwa-adhan/Mishary_Rashid_al_Afasy_Fajr_Adhan.mp3
+          cp /tmp/sajwa-adhan/Nasser_al_Qatami_Adhan.mp3 app/src/main/res/raw/adhan.mp3
+          cp /tmp/sajwa-adhan/Mishary_Rashid_al_Afasy_Fajr_Adhan.mp3 app/src/main/res/raw/adhan_fajr.mp3
+          file app/src/main/res/raw/adhan.mp3 app/src/main/res/raw/adhan_fajr.mp3
+      - name: Trim final 8.75 seconds from both Adhan audio files
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-          input="app/src/main/res/raw/adhan.mp3"
-          duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$input")
-          trim_duration=$(awk -v d="$duration" 'BEGIN { t=d-8.75; if (t <= 0) exit 1; printf "%.3f", t }')
-          ffmpeg -y -i "$input" -t "$trim_duration" -vn -codec:a libmp3lame -q:a 2 app/src/main/res/raw/adhan-trimmed.mp3
-          mv app/src/main/res/raw/adhan-trimmed.mp3 "$input"
-          echo "Original duration: $duration seconds"
-          echo "New duration: $(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$input") seconds"
-          test -s "$input"
+          for input in app/src/main/res/raw/adhan.mp3 app/src/main/res/raw/adhan_fajr.mp3; do
+            duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$input")
+            trim_duration=$(awk -v d="$duration" 'BEGIN { t=d-8.75; if (t <= 0) exit 1; printf "%.3f", t }')
+            ffmpeg -y -i "$input" -t "$trim_duration" -vn -codec:a libmp3lame -q:a 2 "${input%.mp3}-trimmed.mp3"
+            mv "${input%.mp3}-trimmed.mp3" "$input"
+            echo "$input original duration: $duration seconds"
+            echo "$input new duration: $(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$input") seconds"
+            test -s "$input"
+          done
       - name: Validate embedded JavaScript syntax
         run: |
           python3 - <<'PY'
