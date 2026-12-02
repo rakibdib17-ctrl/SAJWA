@@ -4,13 +4,17 @@ const { chromium } = require('playwright');
 const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceeded 180 seconds; aborting with a diagnostic timeout.'); process.exit(1); }, 180000);
 
 (async () => {
+  console.log('[smoke] launching browser');
   const browser = await chromium.launch({ headless: true });
+  console.log('[smoke] browser launched');
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   page.setDefaultTimeout(15000);
   page.setDefaultNavigationTimeout(15000);
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.stack || error.message));
+  console.log('[smoke] opening app');
   await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
+  console.log('[smoke] app loaded');
 
   // Language changes now require confirmation and a full WebView restart.
   // Exercise the real prompt flow rather than changing the DOM language directly.
@@ -44,6 +48,7 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
     }
   }
 
+  console.log('[smoke] initial page ready; testing cancel prompt');
   // "No" must cancel the change and retain the previously selected language.
   await page.locator('#lang').selectOption('bn');
   const cancelDialog = page.locator('#sajwaLanguageRestartPrompt');
@@ -71,6 +76,7 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
     throw new Error('Intro overlay is still covering the app: ' + JSON.stringify(introState));
   }
 
+  console.log('[smoke] cancel prompt passed; testing routes');
   const views = ['quran','prayer','qibla','dua','tasbeeh','tracker','hadith','learn','hajj','calendar','ramadan','settings'];
   for (const view of views) {
     await page.evaluate(() => window.openView('home'));
@@ -97,6 +103,7 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
     if (lastError) throw new Error('View initialization error in ' + view + ': ' + lastError);
   }
 
+  console.log('[smoke] routes passed; testing language and theme');
   await page.locator('#theme').click();
   await selectLanguage('bn');
   await page.waitForTimeout(100);
@@ -104,6 +111,7 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
   await page.waitForTimeout(100);
 
 
+  console.log('[smoke] language/theme basic checks passed; focused regressions');
   // Focused regression checks for the reported language, Quran theme and prayer issues.
   await page.evaluate(() => { localStorage.setItem('sajwa-theme','royal'); applySajwaTheme('royal'); setTheme(true); });
   await selectLanguage('bn');
@@ -131,6 +139,7 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
     throw new Error('Quran English localization regression: ' + JSON.stringify(quranEn));
   }
 
+  console.log('[smoke] Quran checks passed; Qibla checks');
   // Qibla language must be driven by the single language controller, without
   // wrappers or delayed callbacks that can restore stale text.
   await page.evaluate(() => window.openView('qibla'));
@@ -168,6 +177,7 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
     throw new Error('Rapid Qibla language switch regression: ' + JSON.stringify(qiblaFinal));
   }
 
+  console.log('[smoke] Qibla checks passed; Adhan toggle checks');
   // Return to the home view before testing the home-only Adhan control.
   // The preceding navigation loop intentionally ends on Settings.
   await page.evaluate(() => window.openView('home'));
@@ -213,6 +223,7 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
     throw new Error('Adhan theme toggle state regression: ' + JSON.stringify({adhanOffBefore,adhanOn,adhanOffAfter}));
   }
 
+  console.log('[smoke] Adhan checks passed; persistence and diagnostics');
   // Persisted language must be restored on a fresh WebView page load.
   await selectLanguage('bn');
   await page.reload({waitUntil:'domcontentloaded'});
@@ -234,6 +245,7 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
   }
 
 
+  console.log('[smoke] diagnostics passed; Hadith and learning checks');
   await page.evaluate(() => window.openView('hadith'));
   await page.waitForTimeout(100);
   const hadithBn = await page.locator('#hadithNotice').innerText();
