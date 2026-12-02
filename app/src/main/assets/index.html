@@ -2058,7 +2058,33 @@ function sajwaTranslateTree(root=document.body,lang=localStorage.getItem('sajwa-
 }
 let sajwaObserver=null;
 function sajwaApplyQuranQiblaLabels(lang=localStorage.getItem('sajwa-lang')||'en'){const back=document.querySelector('#qiblaView .viewtop .back');const backLabel=lang==='bn'?'← ফিরে যান':lang==='ar'?'← رجوع':'← Back';if(back&&back.textContent!==backLabel)back.textContent=backLabel;const notice=document.querySelector('#quranView .notice');if(notice){const noticeText=lang==='bn'?'কুরআনের আরবি পাঠ ও অনুবাদ AlQuran Cloud থেকে নেওয়া হয়। নির্বাচিত অনুবাদের পাশাপাশি আরবি পাঠ দেখানো হয়। বর্তমানে ব্যবহারের জন্য ইন্টারনেট সংযোগ প্রয়োজন; অফলাইনে কুরআন ডাউনলোডের সুবিধা পরবর্তী সংস্করণে যুক্ত হবে।':lang==='ar'?'يتم جلب نص القرآن وترجماته من AlQuran Cloud. يُعرض النص العربي بجانب الترجمة المحددة. يتطلب الاستخدام حالياً اتصالاً بالإنترنت؛ وستتوفر إمكانية تنزيل القرآن للاستخدام دون اتصال في إصدار لاحق.':'Quran text and translations are retrieved from AlQuran Cloud. Arabic is shown alongside the selected translation. An internet connection is currently required; offline Quran downloads are a later milestone.';if(notice.textContent!==noticeText)notice.textContent=noticeText;}}
-function sajwaEnableTranslation(){if(sajwaObserver)sajwaObserver.disconnect();const lang=localStorage.getItem('sajwa-lang')||'en';sajwaTranslateTree(document.body,lang);sajwaApplyQuranQiblaLabels(lang);sajwaObserver=new MutationObserver(records=>{const currentLang=localStorage.getItem('sajwa-lang')||'en';for(const record of records){if(record.type==='characterData')sajwaTranslateNode(record.target,currentLang);record.addedNodes?.forEach(n=>{if(n.nodeType===3)sajwaTranslateNode(n,currentLang);else if(n.nodeType===1)sajwaTranslateTree(n,currentLang)})}sajwaApplyQuranQiblaLabels(currentLang)});sajwaObserver.observe(document.body,{subtree:true,childList:true})}
+function sajwaEnableTranslation(){
+ if(sajwaObserver)sajwaObserver.disconnect();
+ const lang=localStorage.getItem('sajwa-lang')||'en';
+ sajwaTranslateTree(document.body,lang);
+ sajwaApplyQuranQiblaLabels(lang);
+ sajwaObserver=new MutationObserver(records=>{
+  const currentLang=localStorage.getItem('sajwa-lang')||'en';
+  let refreshSpecialLabels=false;
+  for(const record of records){
+   const target=record.target?.nodeType===1?record.target:record.target?.parentElement;
+   if(target?.closest?.('#qiblaView,#quranView'))refreshSpecialLabels=true;
+   record.addedNodes?.forEach(n=>{
+    if(n.nodeType===3){
+     sajwaTranslateNode(n,currentLang);
+     if(n.parentElement?.closest?.('#qiblaView,#quranView'))refreshSpecialLabels=true;
+    }else if(n.nodeType===1){
+     if(n.matches?.('#qiblaView,#quranView')||n.closest?.('#qiblaView,#quranView')||n.querySelector?.('#qiblaView,#quranView'))refreshSpecialLabels=true;
+     if(!n.closest?.('#sajwaLanguageRestartPrompt'))sajwaTranslateTree(n,currentLang);
+    }
+   });
+  }
+  // Updating the Qibla/Quran labels mutates child nodes. Only do this when
+  // those views actually changed; unrelated overlays must not retrigger it.
+  if(refreshSpecialLabels)sajwaApplyQuranQiblaLabels(currentLang);
+ });
+ sajwaObserver.observe(document.body,{subtree:true,childList:true});
+}
 function dismissIntro(){const el=document.getElementById('appIntro');if(el)el.classList.add('dismissed');try{sessionStorage.setItem('sajwa-intro-seen','1')}catch(e){}}
 function playIntro(){const el=document.getElementById('appIntro');if(!el)return;try{if(sessionStorage.getItem('sajwa-intro-seen')==='1'){el.classList.add('dismissed');return}}catch(e){}setTimeout(dismissIntro,2000)}
 
