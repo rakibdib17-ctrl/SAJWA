@@ -100,6 +100,24 @@ class BookReaderActivity : Activity() {
         setOnClickListener { action() }
     }
 
+    private fun makeToolbarIcon(label: String, description: String, action: () -> Unit): Button = Button(this).apply {
+        text = label
+        contentDescription = description
+        textSize = 22f
+        minWidth = d(48)
+        minimumHeight = d(48)
+        setPadding(0, 0, 0, 0)
+        isAllCaps = false
+        setTextColor(gold)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(14)
+            setColor(Color.argb(28, 255, 255, 255))
+            setStroke(d(1), Color.argb(170, Color.red(gold), Color.green(gold), Color.blue(gold)))
+        }
+        elevation = dp(2)
+        setOnClickListener { action() }
+    }
+
     private fun dp(value: Int): Float = value * resources.displayMetrics.density
     private fun d(value: Int): Int = dp(value).toInt()
 
@@ -147,12 +165,14 @@ class BookReaderActivity : Activity() {
         header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(d(8), d(6), d(8), d(6)); setBackgroundColor(forest) }
         val back = makeButton("‹") { finish() }.apply { textSize = 28f }
         val title = TextView(this).apply { text = tr("Book Reader", "বুক রিডার", "قارئ الكتب"); textSize = 19f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD); gravity = Gravity.CENTER }
-        bookmarkButton = makeButton("☆") { toggleBookmark() }.apply { textSize = 20f }
-        header.addView(back, LinearLayout.LayoutParams(d(48), d(52)))
+        bookmarkButton = makeToolbarIcon("☆", tr("Save this page", "এই পৃষ্ঠা সংরক্ষণ করুন", "احفظ هذه الصفحة")) { toggleBookmark() }
+        val savedPagesButton = makeToolbarIcon("▤", tr("Open saved pages", "সংরক্ষিত পৃষ্ঠা খুলুন", "افتح الصفحات المحفوظة")) { showBookmarks() }
+        val fullscreenButton = makeToolbarIcon("⛶", tr("Enter full screen", "পূর্ণ পর্দায় দেখুন", "ملء الشاشة")) { toggleFullScreen() }
+        header.addView(back, LinearLayout.LayoutParams(d(44), d(50)))
         header.addView(title, LinearLayout.LayoutParams(0, d(52), 1f))
-        header.addView(bookmarkButton, LinearLayout.LayoutParams(d(48), d(52)))
-        header.addView(makeButton("▣") { showBookmarks() }, LinearLayout.LayoutParams(d(44), d(52)))
-        header.addView(makeButton("⛶") { toggleFullScreen() }, LinearLayout.LayoutParams(d(44), d(52)))
+        header.addView(bookmarkButton, LinearLayout.LayoutParams(d(48), d(48)).apply { setMargins(d(3), 0, d(3), 0) })
+        header.addView(savedPagesButton, LinearLayout.LayoutParams(d(48), d(48)).apply { setMargins(d(3), 0, d(3), 0) })
+        header.addView(fullscreenButton, LinearLayout.LayoutParams(d(48), d(48)).apply { setMargins(d(3), 0, d(3), 0) })
         root.addView(header)
 
         subtitle = TextView(this).apply { text = tr("THE HOLY QURAN  ·  MUSHAF", "পবিত্র আল-কুরআন  ·  মুসহাফ", "القرآن الكريم  ·  المصحف"); setTextColor(gold); textSize = 11f; gravity = Gravity.CENTER; letterSpacing = .12f; setPadding(0, 0, 0, d(8)) }
@@ -373,7 +393,15 @@ class BookReaderActivity : Activity() {
         prefs.edit().putStringSet("quran_bookmarks", bookmarks.map { it.toString() }.toSet()).apply()
         updateBookmark()
     }
-    private fun updateBookmark() { if (::bookmarkButton.isInitialized) bookmarkButton.text = if (page in bookmarks) "★" else "☆" }
+    private fun updateBookmark() {
+        if (::bookmarkButton.isInitialized) {
+            val saved = page in bookmarks
+            bookmarkButton.text = if (saved) "★" else "☆"
+            bookmarkButton.contentDescription = if (saved)
+                tr("Remove bookmark from this page", "এই পৃষ্ঠা থেকে বুকমার্ক সরান", "أزل علامة الحفظ من هذه الصفحة")
+            else tr("Save this page", "এই পৃষ্ঠা সংরক্ষণ করুন", "احفظ هذه الصفحة")
+        }
+    }
 
     private fun showBookmarks() {
         if (bookmarks.isEmpty()) {
