@@ -253,6 +253,17 @@ class MainActivity : Activity() {
                 if (::rootLayout.isInitialized) rootLayout.setBackgroundColor(parsed)
             }
         }
+        @JavascriptInterface fun openQuranPdf(language: String, forest: String, gold: String, paper: String, darkMode: Boolean) {
+            runOnUiThread {
+                val intent = Intent(this@MainActivity, BookReaderActivity::class.java)
+                    .putExtra("reader_lang", language)
+                    .putExtra("reader_forest", forest)
+                    .putExtra("reader_gold", gold)
+                    .putExtra("reader_paper", paper)
+                    .putExtra("reader_dark", darkMode)
+                startActivity(intent)
+            }
+        }
         @JavascriptInterface fun getDiagnostics(): String {
             val fine = ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             val coarse = ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
