@@ -291,6 +291,14 @@ class MainActivity : Activity() {
                 catch (_: Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
             }
         }
+        @JavascriptInterface fun openAdhanSilenceSettings() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 23) {
+                    try { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+                    catch (_: Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+                }
+            }
+        }
         @JavascriptInterface fun requestExactAlarmAccess(): Boolean {
             if (Build.VERSION.SDK_INT < 31) return true
             val alarms = getSystemService(ALARM_SERVICE) as AlarmManager
