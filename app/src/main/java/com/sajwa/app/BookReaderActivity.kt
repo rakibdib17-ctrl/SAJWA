@@ -31,6 +31,7 @@ class BookReaderActivity : Activity() {
     private lateinit var pageLabel: TextView
     private lateinit var progress: SeekBar
     private lateinit var bookmarkButton: Button
+    private lateinit var fullscreenButton: Button
     private lateinit var modeButton: Button
     private lateinit var previousButton: Button
     private lateinit var nextButton: Button
@@ -103,19 +104,34 @@ class BookReaderActivity : Activity() {
     private fun makeToolbarIcon(label: String, description: String, action: () -> Unit): Button = Button(this).apply {
         text = label
         contentDescription = description
-        textSize = 22f
-        minWidth = d(48)
-        minimumHeight = d(48)
+        textSize = 25f
+        minWidth = d(54)
+        minimumWidth = d(54)
+        minimumHeight = d(54)
         setPadding(0, 0, 0, 0)
         isAllCaps = false
+        stateListAnimator = null
         setTextColor(gold)
-        background = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = dp(14)
-            setColor(Color.argb(28, 255, 255, 255))
-            setStroke(d(1), Color.argb(170, Color.red(gold), Color.green(gold), Color.blue(gold)))
+        val normal = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.argb(72, 255, 255, 255), Color.argb(24, 0, 0, 0))
+        ).apply {
+            cornerRadius = dp(16)
+            setStroke(d(1), Color.argb(220, Color.red(gold), Color.green(gold), Color.blue(gold)))
         }
-        elevation = dp(2)
-        setOnClickListener { action() }
+        val pressed = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.argb(110, Color.red(gold), Color.green(gold), Color.blue(gold)), Color.argb(55, 255, 255, 255))
+        ).apply {
+            cornerRadius = dp(16)
+            setStroke(d(2), gold)
+        }
+        background = android.graphics.drawable.StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), pressed)
+            addState(intArrayOf(), normal)
+        }
+        elevation = dp(4)
+        setOnClickListener { isEnabled = false; post { isEnabled = true; action() } }
     }
 
     private fun dp(value: Int): Float = value * resources.displayMetrics.density
@@ -167,12 +183,12 @@ class BookReaderActivity : Activity() {
         val title = TextView(this).apply { text = tr("Book Reader", "বুক রিডার", "قارئ الكتب"); textSize = 19f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD); gravity = Gravity.CENTER }
         bookmarkButton = makeToolbarIcon("☆", tr("Save this page", "এই পৃষ্ঠা সংরক্ষণ করুন", "احفظ هذه الصفحة")) { toggleBookmark() }
         val savedPagesButton = makeToolbarIcon("▤", tr("Open saved pages", "সংরক্ষিত পৃষ্ঠা খুলুন", "افتح الصفحات المحفوظة")) { showBookmarks() }
-        val fullscreenButton = makeToolbarIcon("⛶", tr("Enter full screen", "পূর্ণ পর্দায় দেখুন", "ملء الشاشة")) { toggleFullScreen() }
-        header.addView(back, LinearLayout.LayoutParams(d(44), d(50)))
-        header.addView(title, LinearLayout.LayoutParams(0, d(52), 1f))
-        header.addView(bookmarkButton, LinearLayout.LayoutParams(d(48), d(48)).apply { setMargins(d(3), 0, d(3), 0) })
-        header.addView(savedPagesButton, LinearLayout.LayoutParams(d(48), d(48)).apply { setMargins(d(3), 0, d(3), 0) })
-        header.addView(fullscreenButton, LinearLayout.LayoutParams(d(48), d(48)).apply { setMargins(d(3), 0, d(3), 0) })
+        fullscreenButton = makeToolbarIcon("⛶", tr("Enter full screen", "পূর্ণ পর্দায় দেখুন", "ملء الشاشة")) { toggleFullScreen() }
+        header.addView(back, LinearLayout.LayoutParams(d(44), d(52)))
+        header.addView(title, LinearLayout.LayoutParams(0, d(56), 1f))
+        header.addView(bookmarkButton, LinearLayout.LayoutParams(d(54), d(54)).apply { setMargins(d(3), 0, d(3), 0) })
+        header.addView(savedPagesButton, LinearLayout.LayoutParams(d(54), d(54)).apply { setMargins(d(3), 0, d(3), 0) })
+        header.addView(fullscreenButton, LinearLayout.LayoutParams(d(54), d(54)).apply { setMargins(d(3), 0, d(3), 0) })
         root.addView(header)
 
         subtitle = TextView(this).apply { text = tr("THE HOLY QURAN  ·  MUSHAF", "পবিত্র আল-কুরআন  ·  মুসহাফ", "القرآن الكريم  ·  المصحف"); setTextColor(gold); textSize = 11f; gravity = Gravity.CENTER; letterSpacing = .12f; setPadding(0, 0, 0, d(8)) }
@@ -197,7 +213,10 @@ class BookReaderActivity : Activity() {
                     if (scaleDetector.isInProgress) return@setOnTouchListener true
                     val dx = event.x - downX; val dy = event.y - downY
                     if (abs(dx) > 55 && abs(dx) > abs(dy)) { if (dx < 0) nextPage() else previousPage(); true }
-                    else if (abs(dx) < 12 && abs(dy) < 12) { toggleReaderChrome(); true }
+                    else if (abs(dx) < 12 && abs(dy) < 12) {
+                        if (fullScreen) toggleFullScreen() else toggleReaderChrome()
+                        true
+                    }
                     else false
                 }
                 else -> true
@@ -428,11 +447,25 @@ class BookReaderActivity : Activity() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun toggleFullScreen() {
         fullScreen = !fullScreen
-        window.decorView.systemUiVisibility = if (fullScreen) {
-            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-        } else View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        val immersiveFlags = (
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+            View.SYSTEM_UI_FLAG_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        )
+        window.decorView.systemUiVisibility = if (fullScreen) immersiveFlags else View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        if (::fullscreenButton.isInitialized) {
+            fullscreenButton.text = if (fullScreen) "⤡" else "⛶"
+            fullscreenButton.contentDescription = if (fullScreen)
+                tr("Exit full screen", "পূর্ণ পর্দা থেকে বের হোন", "الخروج من ملء الشاشة")
+            else tr("Enter full screen", "পূর্ণ পর্দায় দেখুন", "ملء الشاشة")
+        }
+        setReaderChromeVisible(!fullScreen)
     }
 
     override fun onDestroy() {
