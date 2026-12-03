@@ -36,6 +36,10 @@ class BookReaderActivity : Activity() {
     private lateinit var nextButton: Button
     private lateinit var stage: FrameLayout
     private lateinit var controls: LinearLayout
+    private lateinit var header: LinearLayout
+    private lateinit var subtitle: TextView
+    private lateinit var brightnessRow: LinearLayout
+    private var readerChromeVisible = true
     private lateinit var prefs: android.content.SharedPreferences
     private var page = 0
     private var doublePage = false
@@ -140,19 +144,19 @@ class BookReaderActivity : Activity() {
 
     private fun buildUi() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(forest) }
-        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(d(8), d(8), d(8), d(4)); setBackgroundColor(forest) }
+        header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(d(8), d(6), d(8), d(6)); setBackgroundColor(forest) }
         val back = makeButton("‹") { finish() }.apply { textSize = 28f }
         val title = TextView(this).apply { text = tr("Book Reader", "বুক রিডার", "قارئ الكتب"); textSize = 19f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD); gravity = Gravity.CENTER }
         bookmarkButton = makeButton("☆") { toggleBookmark() }.apply { textSize = 20f }
         header.addView(back, LinearLayout.LayoutParams(d(48), d(52)))
-        header.addView(title, LinearLayout.LayoutParams(0, 48, 1f))
-        header.addView(bookmarkButton, LinearLayout.LayoutParams(48, 48))
+        header.addView(title, LinearLayout.LayoutParams(0, d(52), 1f))
+        header.addView(bookmarkButton, LinearLayout.LayoutParams(d(48), d(52)))
         header.addView(makeButton("▣") { showBookmarks() }, LinearLayout.LayoutParams(d(44), d(52)))
-        header.addView(makeButton("⛶") { toggleFullScreen() }, LinearLayout.LayoutParams(44, 48))
+        header.addView(makeButton("⛶") { toggleFullScreen() }, LinearLayout.LayoutParams(d(44), d(52)))
         root.addView(header)
 
-        val sub = TextView(this).apply { text = tr("THE HOLY QURAN  ·  MUSHAF", "পবিত্র আল-কুরআন  ·  মুসহাফ", "القرآن الكريم  ·  المصحف"); setTextColor(gold); textSize = 11f; gravity = Gravity.CENTER; letterSpacing = .12f; setPadding(0, 0, 0, d(8)) }
-        root.addView(sub)
+        subtitle = TextView(this).apply { text = tr("THE HOLY QURAN  ·  MUSHAF", "পবিত্র আল-কুরআন  ·  মুসহাফ", "القرآن الكريم  ·  المصحف"); setTextColor(gold); textSize = 11f; gravity = Gravity.CENTER; letterSpacing = .12f; setPadding(0, 0, 0, d(8)) }
+        root.addView(subtitle)
 
         stage = FrameLayout(this).apply { setBackgroundColor(if (darkReading) Color.rgb(12, 15, 14) else Color.rgb(35, 39, 36)); setPadding(d(8), d(12), d(8), d(12)) }
         pageImage = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setBackgroundColor(if (darkReading) Color.rgb(30, 30, 28) else paper); adjustViewBounds = true }
@@ -161,6 +165,7 @@ class BookReaderActivity : Activity() {
             override fun onScale(detector: ScaleGestureDetector): Boolean {
                 zoom = (zoom * detector.scaleFactor).coerceIn(1f, 3.5f)
                 pageImage.scaleX = zoom; pageImage.scaleY = zoom
+                if (readerChromeVisible) setReaderChromeVisible(false)
                 return true
             }
         })
@@ -172,7 +177,7 @@ class BookReaderActivity : Activity() {
                     if (scaleDetector.isInProgress) return@setOnTouchListener true
                     val dx = event.x - downX; val dy = event.y - downY
                     if (abs(dx) > 55 && abs(dx) > abs(dy)) { if (dx < 0) nextPage() else previousPage(); true }
-                    else if (abs(dx) < 12 && abs(dy) < 12) { if (zoom > 1f) resetZoom() else { zoom = 1.6f; pageImage.scaleX = zoom; pageImage.scaleY = zoom }; true }
+                    else if (abs(dx) < 12 && abs(dy) < 12) { toggleReaderChrome(); true }
                     else false
                 }
                 else -> true
@@ -199,7 +204,7 @@ class BookReaderActivity : Activity() {
         modeButton = makeButton("") { doublePage = !doublePage; prefs.edit().putBoolean("reader_double_page", doublePage).apply(); updateMode(); renderPage() }
         row.addView(modeButton, LinearLayout.LayoutParams(0, d(50), 1f))
         nextButton = makePageButton(tr("Next", "পরের পৃষ্ঠা", "التالي") + "  ›") { nextPage() }
-        row.addView(nextButton, LinearLayout.LayoutParams(0, 46, 1f).apply { setMargins(3, 0, 3, 0) })
+        row.addView(nextButton, LinearLayout.LayoutParams(0, d(50), 1f).apply { setMargins(d(3), d(2), d(3), d(2)) })
         controls.addView(row)
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         row2.addView(makeButton(tr("Zoom reset", "জুম রিসেট", "إعادة التكبير")) { resetZoom() }, LinearLayout.LayoutParams(0, d(44), 1f))
@@ -207,7 +212,7 @@ class BookReaderActivity : Activity() {
         controls.addView(row2)
         root.addView(controls)
 
-        val brightnessRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(d(20), 0, d(20), d(10)) }
+        brightnessRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(d(20), 0, d(20), d(10)) }
         brightnessRow.addView(TextView(this).apply { text = "☼"; textSize = 19f; setTextColor(gold) })
         val brightness = SeekBar(this).apply {
             max = 100; progress = brightnessValue; progressTintList = android.content.res.ColorStateList.valueOf(gold); thumbTintList = android.content.res.ColorStateList.valueOf(gold)
@@ -226,6 +231,7 @@ class BookReaderActivity : Activity() {
         }
         root.requestApplyInsets()
         updateBookmark(); updateMode()
+        updateReaderChrome()
     }
 
     private fun applyBrightness(value: Int) {
@@ -235,6 +241,28 @@ class BookReaderActivity : Activity() {
     }
 
     private fun updateMode() { if (::modeButton.isInitialized) modeButton.text = if (doublePage) tr("Two pages", "দুই পৃষ্ঠা", "صفحتان") else tr("One page", "এক পৃষ্ঠা", "صفحة واحدة") }
+
+    private fun toggleReaderChrome() { setReaderChromeVisible(!readerChromeVisible) }
+
+    private fun setReaderChromeVisible(visible: Boolean) {
+        readerChromeVisible = visible
+        if (!::header.isInitialized) return
+        val views = listOf(header, subtitle, pageLabel, progress, controls, brightnessRow)
+        views.forEach { view ->
+            if (visible) {
+                view.visibility = View.VISIBLE
+                view.animate().alpha(1f).setDuration(180).start()
+            } else {
+                view.animate().alpha(0f).setDuration(140).withEndAction {
+                    if (!readerChromeVisible) view.visibility = View.GONE
+                }.start()
+            }
+        }
+    }
+
+    private fun updateReaderChrome() {
+        if (::header.isInitialized) setReaderChromeVisible(readerChromeVisible)
+    }
     private fun resetZoom() { zoom = 1f; if (::pageImage.isInitialized) { pageImage.animate().scaleX(1f).scaleY(1f).setDuration(140).start() } }
 
     private fun renderOne(index: Int, width: Int): Bitmap? {
