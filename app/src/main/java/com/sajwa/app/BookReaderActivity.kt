@@ -32,6 +32,8 @@ class BookReaderActivity : Activity() {
     private lateinit var progress: SeekBar
     private lateinit var bookmarkButton: Button
     private lateinit var modeButton: Button
+    private lateinit var previousButton: Button
+    private lateinit var nextButton: Button
     private lateinit var stage: FrameLayout
     private lateinit var controls: LinearLayout
     private lateinit var prefs: android.content.SharedPreferences
@@ -93,6 +95,37 @@ class BookReaderActivity : Activity() {
         setOnClickListener { action() }
     }
 
+    private fun dp(value: Int): Float = value * resources.displayMetrics.density
+
+    private fun makePageButton(label: String, action: () -> Unit): Button = Button(this).apply {
+        text = label
+        textSize = 13f
+        setTextColor(Color.WHITE)
+        isAllCaps = false
+        setPadding(8, 0, 8, 0)
+        val normal = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.rgb(25, 78, 64), Color.rgb(7, 43, 35))
+        ).apply {
+            cornerRadius = dp(10)
+            setStroke(dp(1).toInt(), gold)
+        }
+        val pressed = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.rgb(5, 34, 28), Color.rgb(18, 62, 51))
+        ).apply {
+            cornerRadius = dp(10)
+            setStroke(dp(1).toInt(), gold)
+        }
+        background = android.graphics.drawable.StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), pressed)
+            addState(intArrayOf(), normal)
+        }
+        elevation = dp(3)
+        stateListAnimator = null
+        setOnClickListener { action() }
+    }
+
     private fun buildUi() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(forest) }
         val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(8, 24, 8, 4); setBackgroundColor(forest) }
@@ -149,10 +182,12 @@ class BookReaderActivity : Activity() {
 
         controls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(6, 0, 6, 8) }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        row.addView(makeButton(tr("Previous", "আগের পৃষ্ঠা", "السابق")) { previousPage() }, LinearLayout.LayoutParams(0, 46, 1f))
+        previousButton = makePageButton("‹  " + tr("Previous", "আগের পৃষ্ঠা", "السابق")) { previousPage() }
+        row.addView(previousButton, LinearLayout.LayoutParams(0, 46, 1f).apply { setMargins(3, 0, 3, 0) })
         modeButton = makeButton("") { doublePage = !doublePage; prefs.edit().putBoolean("reader_double_page", doublePage).apply(); updateMode(); renderPage() }
         row.addView(modeButton, LinearLayout.LayoutParams(0, 46, 1f))
-        row.addView(makeButton(tr("Next", "পরের পৃষ্ঠা", "التالي")) { nextPage() }, LinearLayout.LayoutParams(0, 46, 1f))
+        nextButton = makePageButton(tr("Next", "পরের পৃষ্ঠা", "التالي") + "  ›") { nextPage() }
+        row.addView(nextButton, LinearLayout.LayoutParams(0, 46, 1f).apply { setMargins(3, 0, 3, 0) })
         controls.addView(row)
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         row2.addView(makeButton(tr("Zoom reset", "জুম রিসেট", "إعادة التكبير")) { resetZoom() }, LinearLayout.LayoutParams(0, 42, 1f))
@@ -224,18 +259,67 @@ class BookReaderActivity : Activity() {
         pageLabel.text = tr("Page ${page + 1} of ${renderer.pageCount}  ·  ${percent}%", "পৃষ্ঠা ${page + 1} / ${renderer.pageCount}  ·  ${percent}%", "صفحة ${page + 1} من ${renderer.pageCount}  ·  ${percent}%") + if (doublePage) "  ·  ${first + 1}–$last" else ""
         prefs.edit().putInt("quran_last_page", page).apply()
         updateBookmark()
+        updatePageButtons()
     }
 
-    private fun flip(action: () -> Unit) {
-        pageImage.animate().cancel()
-        pageImage.animate().rotationY(-24f).alpha(.72f).setDuration(130).withEndAction {
-            action()
-            pageImage.rotationY = 24f
-            pageImage.animate().rotationY(0f).alpha(1f).setDuration(190).start()
-        }.start()
+    private fun updatePageButtons() {
+        if (::previousButton.isInitialized) {
+            previousButton.isEnabled = page > 0
+            previousButton.alpha = if (page > 0) 1f else .42f
+        }
+        if (::nextButton.isInitialized && ::renderer.isInitialized) {
+            nextButton.isEnabled = page < renderer.pageCount - 1
+            nextButton.alpha = if (page < renderer.pageCount - 1) 1f else .42f
+        }
     }
-    private fun nextPage() { if (page < renderer.pageCount - 1) flip { page = (page + if (doublePage) 2 else 1).coerceAtMost(renderer.pageCount - 1); renderPage() } }
-    private fun previousPage() { if (page > 0) flip { page = (page - if (doublePage) 2 else 1).coerceAtLeast(0); renderPage() } }
+
+    // Keep the current sheet above the newly rendered page and rotate it away
+    // around the appropriate book edge. Forward and backward turns use opposite
+    // hinges and directions, unlike the old identical fixed-angle animation.
+    private fun flip(forward: Boolean, action: () -> Unit) {
+        if (!::stage.isInitialized || !::pageImage.isInitialized || pageImage.drawable == null || stage.width <= 0 || stage.height <= 0) {
+            action()
+            return
+        }
+        val turningSheet = ImageView(this).apply {
+            setImageDrawable(pageImage.drawable)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            cameraDistance = 12000f * resources.displayMetrics.density
+            pivotX = if (forward) width.toFloat() else 0f
+            pivotY = height / 2f
+            setBackgroundColor(if (darkReading) Color.rgb(25, 25, 23) else paper)
+        }
+        stage.addView(turningSheet, FrameLayout.LayoutParams(-1, -1))
+        turningSheet.pivotX = if (forward) stage.width.toFloat() else 0f
+        turningSheet.pivotY = stage.height / 2f
+        action()
+        turningSheet.animate().cancel()
+        turningSheet.animate()
+            .rotationY(if (forward) 82f else -82f)
+            .alpha(.08f)
+            .setDuration(260)
+            .setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
+            .withEndAction { stage.removeView(turningSheet) }
+            .start()
+    }
+
+    private fun nextPage() {
+        if (page < renderer.pageCount - 1) {
+            flip(true) {
+                page = (page + if (doublePage) 2 else 1).coerceAtMost(renderer.pageCount - 1)
+                renderPage()
+            }
+        }
+    }
+
+    private fun previousPage() {
+        if (page > 0) {
+            flip(false) {
+                page = (page - if (doublePage) 2 else 1).coerceAtLeast(0)
+                renderPage()
+            }
+        }
+    }
 
     private fun toggleBookmark() {
         if (!bookmarks.add(page)) bookmarks.remove(page)
