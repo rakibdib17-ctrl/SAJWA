@@ -99,30 +99,40 @@ class BookReaderActivity : Activity() {
     private fun dp(value: Int): Float = value * resources.displayMetrics.density
     private fun d(value: Int): Int = dp(value).toInt()
 
-    private fun makePageButton(label: String, action: () -> Unit): Button = Button(this).apply {
-        text = label
-        textSize = 13f
-        setTextColor(Color.WHITE)
-        isAllCaps = false
-        setPadding(8, 0, 8, 0)
+    private fun applyPageButtonTheme(button: Button) {
+        val base = if (darkReading) Color.rgb(31, 39, 35) else forest
+        fun shade(color: Int, factor: Float): Int = Color.rgb(
+            (Color.red(color) * factor).toInt().coerceIn(0, 255),
+            (Color.green(color) * factor).toInt().coerceIn(0, 255),
+            (Color.blue(color) * factor).toInt().coerceIn(0, 255)
+        )
         val normal = android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(Color.rgb(25, 78, 64), Color.rgb(7, 43, 35))
+            intArrayOf(shade(base, 1.16f), shade(base, .78f))
         ).apply {
             cornerRadius = dp(10)
             setStroke(dp(1).toInt(), gold)
         }
         val pressed = android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(Color.rgb(5, 34, 28), Color.rgb(18, 62, 51))
+            intArrayOf(shade(base, .68f), shade(base, .92f))
         ).apply {
             cornerRadius = dp(10)
             setStroke(dp(1).toInt(), gold)
         }
-        background = android.graphics.drawable.StateListDrawable().apply {
+        button.background = android.graphics.drawable.StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), pressed)
             addState(intArrayOf(), normal)
         }
+        button.setTextColor(if (darkReading) Color.rgb(245, 235, 211) else Color.WHITE)
+    }
+
+    private fun makePageButton(label: String, action: () -> Unit): Button = Button(this).apply {
+        text = label
+        textSize = 13f
+        isAllCaps = false
+        setPadding(d(8), 0, d(8), 0)
+        applyPageButtonTheme(this)
         elevation = dp(3)
         stateListAnimator = null
         setOnClickListener { action() }
@@ -353,6 +363,8 @@ class BookReaderActivity : Activity() {
 
     private fun toggleDarkReading() {
         darkReading = !darkReading
+        if (::previousButton.isInitialized) applyPageButtonTheme(previousButton)
+        if (::nextButton.isInitialized) applyPageButtonTheme(nextButton)
         if (::pageImage.isInitialized) {
             pageImage.setBackgroundColor(if (darkReading) Color.rgb(25, 25, 23) else paper)
             stage.setBackgroundColor(if (darkReading) Color.rgb(8, 10, 9) else Color.rgb(35, 39, 36))
