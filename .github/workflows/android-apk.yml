@@ -24,6 +24,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Fetch original SAJWA launcher artwork
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          curl -fL --retry 3 --retry-all-errors 'https://github.com/user-attachments/assets/33e18bca-0820-4ce1-b09b-fb9982e1b09a' -o app/src/main/res/drawable-nodpi/ic_launcher_full.png
+          file app/src/main/res/drawable-nodpi/ic_launcher_full.png
+          test -s app/src/main/res/drawable-nodpi/ic_launcher_full.png
       - name: Fetch selected Adhan audio files
         run: |
           mkdir -p app/src/main/res/raw /tmp/sajwa-adhan
