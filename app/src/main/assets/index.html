@@ -2956,7 +2956,7 @@ body:not(.dark) #dailyReflection .daily-next{color:#5e7478!important;opacity:1!i
     bn:isHadith?'হাদিস · নির্ভরযোগ্য বর্ণনা':'কুরআন · আয়াত',
     ar:isHadith?'حديث · رواية صحيحة':'القرآن · آية'
    };
-   kind.textContent=(labels[lang]||labels.en);
+   kind.textContent=labels[lang]||labels.en;
    kind.setAttribute('lang',lang);
   }
   if(typeof window.syncHomeAdhanToggle==='function')window.syncHomeAdhanToggle();
@@ -2964,10 +2964,6 @@ body:not(.dark) #dailyReflection .daily-next{color:#5e7478!important;opacity:1!i
  window.addEventListener('sajwa:languagechange',refreshHomeLanguage);
  window.addEventListener('pageshow',refreshHomeLanguage);
  document.addEventListener('DOMContentLoaded',refreshHomeLanguage);
- const original=window.syncHomeAdhanToggle;
- if(typeof original==='function'){
-  window.syncHomeAdhanToggle=function(){original();refreshHomeLanguage()};
- }
  refreshHomeLanguage();
 })();
 </script>
