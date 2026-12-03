@@ -2920,3 +2920,54 @@ body.dark :is(.prayer-cell:not(.active) .prayer-cell-time,.prayer-cell:not(.acti
 body.dark a:not(.primary):not(.cta){color:var(--sajwa-accent-soft)}
 body.dark hr,body.dark .divider{border-color:var(--line)!important}
 </style>
+
+
+<style id="sajwa-build292-focused-day-visibility">
+/* Light-mode only: make the disabled home Adhan control readable on pale hero surfaces. */
+body:not(.dark) .home-adhan-toggle:not(.is-on){
+  color:#173b49!important;
+  background:linear-gradient(135deg,#e8f5f7,#cfe7ec)!important;
+  border:1px solid #78b8c5!important;
+  text-shadow:none!important;
+  box-shadow:inset 0 1px #ffffffd9,0 4px 12px #123d551c!important;
+  opacity:1!important;
+}
+body:not(.dark) .home-adhan-toggle:not(.is-on) .home-adhan-label,
+body:not(.dark) .home-adhan-toggle:not(.is-on) .home-adhan-icon{color:#173b49!important;opacity:1!important}
+body:not(.dark) .home-adhan-toggle:not(.is-on) .home-adhan-state{background:#6d8992!important;box-shadow:0 0 0 3px #6d899226!important}
+/* Daily reflection heading and Arabic/reference text must remain legible in day mode. */
+body:not(.dark) #dailyReflection #dailyKind{color:#557b80!important;opacity:1!important;font-weight:800!important}
+body:not(.dark) #dailyReflection .daily-arabic{color:#176b78!important;opacity:1!important}
+body:not(.dark) #dailyReflection .daily-meaning{color:#405b62!important;opacity:1!important}
+body:not(.dark) #dailyReflection .daily-reference{color:#82663b!important;opacity:1!important}
+body:not(.dark) #dailyReflection .daily-next{color:#5e7478!important;opacity:1!important}
+</style>
+<script id="sajwa-build292-focused-language-sync">
+(function(){
+ 'use strict';
+ function refreshHomeLanguage(){
+  const lang=localStorage.getItem('sajwa-lang')||document.documentElement.lang||'en';
+  const kind=document.getElementById('dailyKind');
+  if(kind){
+   const raw=kind.textContent||'';
+   const isHadith=/HADITH|হাদিস|حديث/i.test(raw);
+   const labels={
+    en:isHadith?'HADITH · AUTHENTIC NARRATION':'QURAN · VERSE',
+    bn:isHadith?'হাদিস · নির্ভরযোগ্য বর্ণনা':'কুরআন · আয়াত',
+    ar:isHadith?'حديث · رواية صحيحة':'القرآن · آية'
+   };
+   kind.textContent=(labels[lang]||labels.en);
+   kind.setAttribute('lang',lang);
+  }
+  if(typeof window.syncHomeAdhanToggle==='function')window.syncHomeAdhanToggle();
+ }
+ window.addEventListener('sajwa:languagechange',refreshHomeLanguage);
+ window.addEventListener('pageshow',refreshHomeLanguage);
+ document.addEventListener('DOMContentLoaded',refreshHomeLanguage);
+ const original=window.syncHomeAdhanToggle;
+ if(typeof original==='function'){
+  window.syncHomeAdhanToggle=function(){original();refreshHomeLanguage()};
+ }
+ refreshHomeLanguage();
+})();
+</script>
