@@ -51,6 +51,7 @@ class BookReaderActivity : Activity() {
     private var brightnessValue = 80
     private val bookmarks = mutableSetOf<Int>()
     private var changingProgress = false
+    private var isFlipping = false
     private lateinit var scaleDetector: ScaleGestureDetector
 
     private fun tr(en: String, bn: String, ar: String) = when (lang) { "bn" -> bn; "ar" -> ar; else -> en }
@@ -96,6 +97,7 @@ class BookReaderActivity : Activity() {
     }
 
     private fun dp(value: Int): Float = value * resources.displayMetrics.density
+    private fun d(value: Int): Int = dp(value).toInt()
 
     private fun makePageButton(label: String, action: () -> Unit): Button = Button(this).apply {
         text = label
@@ -128,21 +130,21 @@ class BookReaderActivity : Activity() {
 
     private fun buildUi() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(forest) }
-        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(8, 24, 8, 4); setBackgroundColor(forest) }
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(d(8), d(8), d(8), d(4)); setBackgroundColor(forest) }
         val back = makeButton("‹") { finish() }.apply { textSize = 28f }
         val title = TextView(this).apply { text = tr("Book Reader", "বুক রিডার", "قارئ الكتب"); textSize = 19f; setTextColor(Color.WHITE); setTypeface(null, android.graphics.Typeface.BOLD); gravity = Gravity.CENTER }
         bookmarkButton = makeButton("☆") { toggleBookmark() }.apply { textSize = 20f }
-        header.addView(back, LinearLayout.LayoutParams(48, 48))
+        header.addView(back, LinearLayout.LayoutParams(d(48), d(52)))
         header.addView(title, LinearLayout.LayoutParams(0, 48, 1f))
         header.addView(bookmarkButton, LinearLayout.LayoutParams(48, 48))
-        header.addView(makeButton("▣") { showBookmarks() }, LinearLayout.LayoutParams(44, 48))
+        header.addView(makeButton("▣") { showBookmarks() }, LinearLayout.LayoutParams(d(44), d(52)))
         header.addView(makeButton("⛶") { toggleFullScreen() }, LinearLayout.LayoutParams(44, 48))
         root.addView(header)
 
-        val sub = TextView(this).apply { text = tr("THE HOLY QURAN  ·  MUSHAF", "পবিত্র আল-কুরআন  ·  মুসহাফ", "القرآن الكريم  ·  المصحف"); setTextColor(gold); textSize = 11f; gravity = Gravity.CENTER; letterSpacing = .12f; setPadding(0, 0, 0, 8) }
+        val sub = TextView(this).apply { text = tr("THE HOLY QURAN  ·  MUSHAF", "পবিত্র আল-কুরআন  ·  মুসহাফ", "القرآن الكريم  ·  المصحف"); setTextColor(gold); textSize = 11f; gravity = Gravity.CENTER; letterSpacing = .12f; setPadding(0, 0, 0, d(8)) }
         root.addView(sub)
 
-        stage = FrameLayout(this).apply { setBackgroundColor(if (darkReading) Color.rgb(12, 15, 14) else Color.rgb(35, 39, 36)); setPadding(8, 12, 8, 12) }
+        stage = FrameLayout(this).apply { setBackgroundColor(if (darkReading) Color.rgb(12, 15, 14) else Color.rgb(35, 39, 36)); setPadding(d(8), d(12), d(8), d(12)) }
         pageImage = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setBackgroundColor(if (darkReading) Color.rgb(30, 30, 28) else paper); adjustViewBounds = true }
         stage.addView(pageImage, FrameLayout.LayoutParams(-1, -1))
         scaleDetector = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -168,7 +170,7 @@ class BookReaderActivity : Activity() {
         }
         root.addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        pageLabel = TextView(this).apply { setTextColor(Color.WHITE); textSize = 12f; gravity = Gravity.CENTER; setPadding(8, 8, 8, 0) }
+        pageLabel = TextView(this).apply { setTextColor(Color.WHITE); textSize = 12f; gravity = Gravity.CENTER; setPadding(d(8), d(10), d(8), d(4)) }
         root.addView(pageLabel)
         progress = SeekBar(this).apply {
             max = max(1, renderer.pageCount - 1); progressTintList = android.content.res.ColorStateList.valueOf(gold); thumbTintList = android.content.res.ColorStateList.valueOf(gold)
@@ -178,24 +180,24 @@ class BookReaderActivity : Activity() {
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {}
             })
         }
-        root.addView(progress, LinearLayout.LayoutParams(-1, 34).apply { leftMargin = 18; rightMargin = 18 })
+        root.addView(progress, LinearLayout.LayoutParams(-1, d(38)).apply { leftMargin = d(18); rightMargin = d(18) })
 
-        controls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(6, 0, 6, 8) }
+        controls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(d(8), d(4), d(8), d(6)) }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         previousButton = makePageButton("‹  " + tr("Previous", "আগের পৃষ্ঠা", "السابق")) { previousPage() }
-        row.addView(previousButton, LinearLayout.LayoutParams(0, 46, 1f).apply { setMargins(3, 0, 3, 0) })
+        row.addView(previousButton, LinearLayout.LayoutParams(0, d(50), 1f).apply { setMargins(d(3), d(2), d(3), d(2)) })
         modeButton = makeButton("") { doublePage = !doublePage; prefs.edit().putBoolean("reader_double_page", doublePage).apply(); updateMode(); renderPage() }
-        row.addView(modeButton, LinearLayout.LayoutParams(0, 46, 1f))
+        row.addView(modeButton, LinearLayout.LayoutParams(0, d(50), 1f))
         nextButton = makePageButton(tr("Next", "পরের পৃষ্ঠা", "التالي") + "  ›") { nextPage() }
         row.addView(nextButton, LinearLayout.LayoutParams(0, 46, 1f).apply { setMargins(3, 0, 3, 0) })
         controls.addView(row)
         val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        row2.addView(makeButton(tr("Zoom reset", "জুম রিসেট", "إعادة التكبير")) { resetZoom() }, LinearLayout.LayoutParams(0, 42, 1f))
+        row2.addView(makeButton(tr("Zoom reset", "জুম রিসেট", "إعادة التكبير")) { resetZoom() }, LinearLayout.LayoutParams(0, d(44), 1f))
         row2.addView(makeButton(if (darkReading) tr("Light page", "হালকা পৃষ্ঠা", "صفحة فاتحة") else tr("Dark reading", "ডার্ক রিডিং", "قراءة داكنة")) { toggleDarkReading() }, LinearLayout.LayoutParams(0, 42, 1f))
         controls.addView(row2)
         root.addView(controls)
 
-        val brightnessRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(20, 0, 20, 10) }
+        val brightnessRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(d(20), 0, d(20), d(10)) }
         brightnessRow.addView(TextView(this).apply { text = "☼"; textSize = 19f; setTextColor(gold) })
         val brightness = SeekBar(this).apply {
             max = 100; progress = brightnessValue; progressTintList = android.content.res.ColorStateList.valueOf(gold); thumbTintList = android.content.res.ColorStateList.valueOf(gold)
@@ -205,9 +207,14 @@ class BookReaderActivity : Activity() {
                 override fun onStopTrackingTouch(bar: SeekBar?) {}
             })
         }
-        brightnessRow.addView(brightness, LinearLayout.LayoutParams(0, 34, 1f))
+        brightnessRow.addView(brightness, LinearLayout.LayoutParams(0, d(38), 1f))
         root.addView(brightnessRow)
         setContentView(root)
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            view.setPadding(0, insets.systemWindowInsetTop, 0, insets.systemWindowInsetBottom)
+            insets
+        }
+        root.requestApplyInsets()
         updateBookmark(); updateMode()
     }
 
@@ -273,33 +280,35 @@ class BookReaderActivity : Activity() {
         }
     }
 
-    // Keep the current sheet above the newly rendered page and rotate it away
-    // around the appropriate book edge. Forward and backward turns use opposite
-    // hinges and directions, unlike the old identical fixed-angle animation.
+    // A forward turn peels the sheet from the LEFT edge; a backward turn
+    // peels it from the RIGHT edge, matching the direction of the page movement.
     private fun flip(forward: Boolean, action: () -> Unit) {
+        if (isFlipping) return
         if (!::stage.isInitialized || !::pageImage.isInitialized || pageImage.drawable == null || stage.width <= 0 || stage.height <= 0) {
             action()
             return
         }
+        isFlipping = true
         val turningSheet = ImageView(this).apply {
             setImageDrawable(pageImage.drawable)
             scaleType = ImageView.ScaleType.FIT_CENTER
             cameraDistance = 12000f * resources.displayMetrics.density
-            pivotX = if (forward) width.toFloat() else 0f
-            pivotY = height / 2f
             setBackgroundColor(if (darkReading) Color.rgb(25, 25, 23) else paper)
         }
         stage.addView(turningSheet, FrameLayout.LayoutParams(-1, -1))
-        turningSheet.pivotX = if (forward) stage.width.toFloat() else 0f
+        turningSheet.pivotX = if (forward) 0f else stage.width.toFloat()
         turningSheet.pivotY = stage.height / 2f
         action()
         turningSheet.animate().cancel()
         turningSheet.animate()
-            .rotationY(if (forward) 82f else -82f)
+            .rotationY(if (forward) -82f else 82f)
             .alpha(.08f)
-            .setDuration(260)
+            .setDuration(300)
             .setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
-            .withEndAction { stage.removeView(turningSheet) }
+            .withEndAction {
+                stage.removeView(turningSheet)
+                isFlipping = false
+            }
             .start()
     }
 
