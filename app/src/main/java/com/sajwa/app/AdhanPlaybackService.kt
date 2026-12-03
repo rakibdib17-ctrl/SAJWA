@@ -103,14 +103,11 @@ class AdhanPlaybackService : Service() {
     }
 
     private fun silenceNotificationsIfAllowed() {
-        if (Build.VERSION.SDK_INT < 23) return
-        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        if (!manager.isNotificationPolicyAccessGranted) return
+        val am = audioManager ?: (getSystemService(AUDIO_SERVICE) as AudioManager)
         val prefs = getSharedPreferences("sajwa_adhan_audio", MODE_PRIVATE)
         if (!prefs.getBoolean("silence_active", false)) {
-            val am = audioManager ?: (getSystemService(AUDIO_SERVICE) as AudioManager)
             prefs.edit()
-                .putInt("previous_interruption_filter", manager.currentInterruptionFilter)
+                .putInt("previous_ringer_mode", am.ringerMode)
                 .putInt("previous_music_volume", am.getStreamVolume(AudioManager.STREAM_MUSIC))
                 .putInt("previous_ring_volume", am.getStreamVolume(AudioManager.STREAM_RING))
                 .putInt("previous_notification_volume", am.getStreamVolume(AudioManager.STREAM_NOTIFICATION))
@@ -119,8 +116,8 @@ class AdhanPlaybackService : Service() {
                 .apply()
         }
         try {
-            manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-            val am = audioManager ?: (getSystemService(AUDIO_SERVICE) as AudioManager)
+            // Keep vibration enabled: switch the phone to vibrate mode, not silent/DND.
+            am.setRingerMode(AudioManager.RINGER_MODE_VIBRATE)
             am.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0)
             am.setStreamVolume(AudioManager.STREAM_RING, 0, 0)
             am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 0, 0)
@@ -140,22 +137,17 @@ class AdhanPlaybackService : Service() {
     }
 
     private fun restoreNotificationMode() {
-        if (Build.VERSION.SDK_INT >= 23) {
-            val prefs = getSharedPreferences("sajwa_adhan_audio", MODE_PRIVATE)
-            if (prefs.getBoolean("silence_active", false)) {
-                val am = audioManager ?: (getSystemService(AUDIO_SERVICE) as AudioManager)
-                try {
-                    am.setStreamVolume(AudioManager.STREAM_MUSIC, prefs.getInt("previous_music_volume", am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0)
-                    am.setStreamVolume(AudioManager.STREAM_RING, prefs.getInt("previous_ring_volume", am.getStreamMaxVolume(AudioManager.STREAM_RING)), 0)
-                    am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, prefs.getInt("previous_notification_volume", am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION)), 0)
-                    am.setStreamVolume(AudioManager.STREAM_SYSTEM, prefs.getInt("previous_system_volume", am.getStreamMaxVolume(AudioManager.STREAM_SYSTEM)), 0)
-                    val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-                    if (manager.isNotificationPolicyAccessGranted) {
-                        manager.setInterruptionFilter(prefs.getInt("previous_interruption_filter", NotificationManager.INTERRUPTION_FILTER_ALL))
-                    }
-                } catch (_: SecurityException) { }
-                prefs.edit().clear().apply()
-            }
+        val prefs = getSharedPreferences("sajwa_adhan_audio", MODE_PRIVATE)
+        if (prefs.getBoolean("silence_active", false)) {
+            val am = audioManager ?: (getSystemService(AUDIO_SERVICE) as AudioManager)
+            try {
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, prefs.getInt("previous_music_volume", am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0)
+                am.setStreamVolume(AudioManager.STREAM_RING, prefs.getInt("previous_ring_volume", am.getStreamMaxVolume(AudioManager.STREAM_RING)), 0)
+                am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, prefs.getInt("previous_notification_volume", am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION)), 0)
+                am.setStreamVolume(AudioManager.STREAM_SYSTEM, prefs.getInt("previous_system_volume", am.getStreamMaxVolume(AudioManager.STREAM_SYSTEM)), 0)
+                am.setRingerMode(prefs.getInt("previous_ringer_mode", AudioManager.RINGER_MODE_NORMAL))
+            } catch (_: SecurityException) { }
+            prefs.edit().clear().apply()
         }
     }
 
