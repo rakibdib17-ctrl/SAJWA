@@ -200,6 +200,15 @@ class MainActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 super.onPageFinished(view, url)
+                if (url.startsWith("https://appassets.androidplatform.net/assets/index.html")) {
+                    // Android WebView may restore stale select values after state
+                    // restoration. Always re-sync both language controls from the
+                    // persistent app-language preference once the page is ready.
+                    view.evaluateJavascript(
+                        "(function(){var v=localStorage.getItem('sajwa-lang')||'en';if(!['en','bn','ar'].includes(v))v='en';if(typeof syncSajwaLanguageSelectors==='function')syncSajwaLanguageSelectors(v);if(typeof setLang==='function')setLang(v,true);})()",
+                        null
+                    )
+                }
                 view.postDelayed({ beginFirstRunSetupOrRefresh() }, 180)
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -318,7 +327,14 @@ class MainActivity : Activity() {
         }
         @JavascriptInterface fun stopAdhan() { stopService(Intent(this@MainActivity, AdhanPlaybackService::class.java)) }
         @JavascriptInterface fun restartApp() {
-            runOnUiThread { recreate() }
+            // Reload the WebView document instead of recreating the Activity.
+            // Activity recreation restores old WebView form state (including the
+            // language dropdown), which can disagree with the saved sajwa-lang.
+            runOnUiThread {
+                webView.post {
+                    webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+                }
+            }
         }
         @JavascriptInterface fun setAdhanEnabled(enabled: Boolean) {
             getSharedPreferences("sajwa_prayer", MODE_PRIVATE).edit().putBoolean("adhan_enabled", enabled).apply()
