@@ -325,7 +325,14 @@ class MainActivity : Activity() {
             val intent = Intent(this@MainActivity, AdhanPlaybackService::class.java).putExtra("prayer", "Test")
             try { if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent) } catch (_: Exception) { }
         }
-        @JavascriptInterface fun stopAdhan() { stopService(Intent(this@MainActivity, AdhanPlaybackService::class.java)) }
+        @JavascriptInterface fun stopAdhan() {
+            val stopIntent = Intent(this@MainActivity, AdhanPlaybackService::class.java).setAction(AdhanPlaybackService.ACTION_STOP)
+            try {
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(stopIntent) else startService(stopIntent)
+            } catch (_: Exception) {
+                stopService(Intent(this@MainActivity, AdhanPlaybackService::class.java))
+            }
+        }
         @JavascriptInterface fun restartApp() {
             // Reload the WebView document instead of recreating the Activity.
             // Activity recreation restores old WebView form state (including the
@@ -572,6 +579,9 @@ class MainActivity : Activity() {
             } else {
                 publishError("Location permission is needed to calculate local prayer times. You can enable it in Android Settings.")
             }
+            // Request the separate special access after the runtime permission dialog closes,
+            // including when the user declines location access.
+            requestNotificationPolicyAccessOnce()
         }
     }
 
