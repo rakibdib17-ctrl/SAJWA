@@ -131,24 +131,25 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
   await page.waitForTimeout(250);
   const quranBn = await page.evaluate(() => ({
     notice: document.querySelector('#quranView .notice')?.textContent || '',
-    surahMode: document.getElementById('surahModeBtn')?.textContent || '',
-    mushafMode: document.getElementById('mushafModeBtn')?.textContent || '',
+    translationOptions: Array.from(document.querySelectorAll('#translation option')).map(o => ({value:o.value,label:o.textContent.trim()})),
+    mushafMode: document.getElementById('mushafModeBtn'),
     theme: getComputedStyle(document.querySelector('#quranView .readingpanel')).backgroundColor,
     royal: document.body.dataset.theme
   }));
-  if (!quranBn.notice.includes('আরবি পাঠ ও অনুবাদ') || !quranBn.surahMode.includes('সূরা') || !quranBn.mushafMode.includes('মুসহাফ')) {
-    throw new Error('Quran Bengali localization regression: ' + JSON.stringify(quranBn));
+  const expectedQuranOrder = ['bn.bengali','bn.pronunciation','en.sahih','en.transliteration'];
+  if (!quranBn.notice.includes('আরবি পাঠ ও অনুবাদ') || JSON.stringify(quranBn.translationOptions.map(o=>o.value)) !== JSON.stringify(expectedQuranOrder) || quranBn.mushafMode) {
+    throw new Error('Quran Bengali translation order / removed Mushaf regression: ' + JSON.stringify(quranBn));
   }
   if (quranBn.royal !== 'royal') throw new Error('Royal theme was not retained on Quran view.');
   await selectLanguage('en');
   await page.waitForTimeout(100);
   const quranEn = await page.evaluate(() => ({
     notice: document.querySelector('#quranView .notice')?.textContent || '',
-    surahMode: document.getElementById('surahModeBtn')?.textContent || '',
-    mushafMode: document.getElementById('mushafModeBtn')?.textContent || ''
+    translationOptions: Array.from(document.querySelectorAll('#translation option')).map(o => ({value:o.value,label:o.textContent.trim()})),
+    mushafMode: document.getElementById('mushafModeBtn')
   }));
-  if (!quranEn.notice.includes('Quran text and translations') || !quranEn.surahMode.toLowerCase().includes('surah') || !quranEn.mushafMode.toLowerCase().includes('mushaf')) {
-    throw new Error('Quran English localization regression: ' + JSON.stringify(quranEn));
+  if (!quranEn.notice.includes('Quran text and translations') || JSON.stringify(quranEn.translationOptions.map(o=>o.value)) !== JSON.stringify(expectedQuranOrder) || quranEn.mushafMode) {
+    throw new Error('Quran English translation order / removed Mushaf regression: ' + JSON.stringify(quranEn));
   }
 
   console.log('[smoke] Quran checks passed; Qibla checks');
