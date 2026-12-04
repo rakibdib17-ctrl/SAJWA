@@ -22,6 +22,7 @@ class AdhanPlaybackService : Service() {
     private var focusRequest: AudioFocusRequest? = null
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var restorePosted = false
+    private var pausedByAudioFocus = false
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -109,17 +110,15 @@ class AdhanPlaybackService : Service() {
                             try {
                                 if (player?.isPlaying == true) {
                                     player?.pause()
-                                    getSharedPreferences("sajwa_adhan_audio", MODE_PRIVATE)
-                                        .edit().putBoolean("paused_for_audio_focus", true).apply()
+                                    pausedByAudioFocus = true
                                 }
                             } catch (_: Exception) { }
                         }
                         AudioManager.AUDIOFOCUS_GAIN -> {
-                            val prefs = getSharedPreferences("sajwa_adhan_audio", MODE_PRIVATE)
-                            if (prefs.getBoolean("paused_for_audio_focus", false)) {
+                            if (pausedByAudioFocus) {
                                 try {
                                     player?.start()
-                                    prefs.edit().putBoolean("paused_for_audio_focus", false).apply()
+                                    pausedByAudioFocus = false
                                 } catch (_: Exception) { }
                             }
                         }
@@ -139,21 +138,16 @@ class AdhanPlaybackService : Service() {
         if (!prefs.getBoolean("silence_active", false)) {
             prefs.edit()
                 .putInt("previous_ringer_mode", am.ringerMode)
-                .putInt("previous_music_volume", am.getStreamVolume(AudioManager.STREAM_MUSIC))
-                .putInt("previous_ring_volume", am.getStreamVolume(AudioManager.STREAM_RING))
-                .putInt("previous_notification_volume", am.getStreamVolume(AudioManager.STREAM_NOTIFICATION))
-                .putInt("previous_system_volume", am.getStreamVolume(AudioManager.STREAM_SYSTEM))
                 .putBoolean("silence_active", true)
                 .apply()
         }
         try {
-            // Keep vibration enabled: switch the phone to vibrate mode, not silent/DND.
+            // Audio focus pauses other media players. Vibrate mode silences audible
+            // calls/notifications while preserving the user's individual volume levels.
             am.setRingerMode(AudioManager.RINGER_MODE_VIBRATE)
-            am.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0)
-            am.setStreamVolume(AudioManager.STREAM_RING, 0, 0)
-            am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 0, 0)
-            am.setStreamVolume(AudioManager.STREAM_SYSTEM, 0, 0)
-        } catch (_: SecurityException) { }
+        } catch (_: SecurityException) {
+            // Adhan playback must continue even when notification-policy access is absent.
+        }
     }
 
     private fun finishAfterGracePeriod() {
@@ -172,10 +166,6 @@ class AdhanPlaybackService : Service() {
         if (prefs.getBoolean("silence_active", false)) {
             val am = audioManager ?: (getSystemService(AUDIO_SERVICE) as AudioManager)
             try {
-                am.setStreamVolume(AudioManager.STREAM_MUSIC, prefs.getInt("previous_music_volume", am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0)
-                am.setStreamVolume(AudioManager.STREAM_RING, prefs.getInt("previous_ring_volume", am.getStreamMaxVolume(AudioManager.STREAM_RING)), 0)
-                am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, prefs.getInt("previous_notification_volume", am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION)), 0)
-                am.setStreamVolume(AudioManager.STREAM_SYSTEM, prefs.getInt("previous_system_volume", am.getStreamMaxVolume(AudioManager.STREAM_SYSTEM)), 0)
                 am.setRingerMode(prefs.getInt("previous_ringer_mode", AudioManager.RINGER_MODE_NORMAL))
             } catch (_: SecurityException) { }
             prefs.edit().clear().apply()
