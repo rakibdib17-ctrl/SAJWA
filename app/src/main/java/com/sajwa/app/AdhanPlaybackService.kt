@@ -23,6 +23,10 @@ class AdhanPlaybackService : Service() {
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var restorePosted = false
     private var pausedByAudioFocus = false
+    private val restoreRunnable = Runnable {
+        restoreNotificationMode()
+        stopSelf()
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -31,7 +35,9 @@ class AdhanPlaybackService : Service() {
         }
         // A service instance may receive another prayer after a prior playback.
         // Reset the one-shot completion guard before starting the next Adhan.
+        handler.removeCallbacks(restoreRunnable)
         restorePosted = false
+        pausedByAudioFocus = false
         val prayer = intent?.getStringExtra("prayer") ?: "Prayer"
         val channelId = "sajwa_adhan_playback"
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
@@ -65,7 +71,8 @@ class AdhanPlaybackService : Service() {
         startForeground(NOTIFICATION_ID, notification)
 
         try {
-            player?.release()
+            player?.let { old -> try { if (old.isPlaying) old.stop() } catch (_: Exception) { }; old.release() }
+            player = null
             acquireAudioFocus()
             silenceNotificationsIfAllowed()
             val audioResource = if (prayer.equals("Fajr", ignoreCase = true)) R.raw.adhan_fajr else R.raw.adhan
@@ -155,10 +162,8 @@ class AdhanPlaybackService : Service() {
         restorePosted = true
         try { player?.release() } catch (_: Exception) { }
         player = null
-        handler.postDelayed({
-            restoreNotificationMode()
-            stopSelf()
-        }, 2000L)
+        handler.removeCallbacks(restoreRunnable)
+        handler.postDelayed(restoreRunnable, 2000L)
     }
 
     private fun restoreNotificationMode() {
