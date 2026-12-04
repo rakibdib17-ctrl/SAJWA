@@ -2060,7 +2060,7 @@ window.addEventListener('error',()=>{const intro=document.getElementById('appInt
 window.addEventListener('unhandledrejection',()=>{const intro=document.getElementById('appIntro');if(intro)intro.classList.add('dismissed');});
 
 function showDiagnostics(){const out=document.getElementById('diagnosticsOutput');if(!out)return;out.style.display='block';out.style.minHeight='40px';const base={js:'running',language:document.documentElement.lang,theme:document.body.classList.contains('dark')?'dark':'light',bridge:!!window.SajwaNative,lastError:window.__sajwaLastError||localStorage.getItem('sajwa-last-error')||'none'};out.textContent='Checking Android bridge…';try{if(window.SajwaNative&&typeof SajwaNative.getDiagnostics==='function'){base.android=JSON.parse(SajwaNative.getDiagnostics());out.textContent=JSON.stringify(base,null,2)}else{base.android='Bridge missing';out.textContent=JSON.stringify(base,null,2)}}catch(e){base.bridgeError=String(e);out.textContent=JSON.stringify(base,null,2)}}
-const $=id=>document.getElementById(id);let currentView='home',surahs=[],currentSurah=1,prayerData=null,tasCount=Number(localStorage.getItem('sajwa-count')||0),hadithEdition=null;
+const $=id=>document.getElementById(id);let currentView='home',surahs=[],currentSurah=1,prayerData=null,tasCount=Number(localStorage.getItem('sajwa-count')||0),selectedHadithEdition=null;
 
 const sajwaTranslations={
 bn:{
