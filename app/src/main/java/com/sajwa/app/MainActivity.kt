@@ -353,6 +353,150 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun fetchLocation() {
+        try {
+            val fine = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            val enabled = locationManager.getProviders(true)
+            val preferred = if (fine) {
+                listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+            } else {
+                listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+            }
+            val providers = preferred.filter { enabled.contains(it) }
+            if (providers.isEmpty()) {
+                publishError("Location is turned off. Enable Location/GPS in Android settings and try again.")
+                return
+            }
+            val recent = providers.mapNotNull { provider ->
+                try { locationManager.getLastKnownLocation(provider) } catch (_: SecurityException) { null }
+            }.maxByOrNull { it.time }
+            if (recent != null && System.currentTimeMillis() - recent.time <= 10 * 60 * 1000L) {
+                publishPrayerData(recent)
+                return
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                // Ask every permitted provider. Network location is usually quicker indoors;
+                // GPS can still return a fix if the network provider has no result.
+                val delivered = java.util.concurrent.atomic.AtomicBoolean(false)
+                val pending = java.util.concurrent.atomic.AtomicInteger(providers.size)
+                for (provider in providers) {
+                    try {
+                        locationManager.getCurrentLocation(provider, null, mainExecutor) { location ->
+                            if (location != null && delivered.compareAndSet(false, true)) {
+                                publishPrayerData(location)
+                            } else if (pending.decrementAndGet() == 0 && !delivered.get()) {
+                                if (recent != null) publishPrayerData(recent)
+                                else publishError("Could not get a location fix. Turn on GPS, allow location permission and try again.")
+                            }
+                        }
+                    } catch (_: SecurityException) {
+                        if (pending.decrementAndGet() == 0 && !delivered.get()) {
+                            if (recent != null) publishPrayerData(recent)
+                            else publishError("Allow precise or approximate location access for SAJWA in Android settings.")
+                        }
+                    }
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                locationManager.requestSingleUpdate(providers.first(), object : LocationListener {
+                    override fun onLocationChanged(location: Location) = publishPrayerData(location)
+                    @Deprecated("Deprecated") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
+                    override fun onProviderEnabled(p: String) {}
+                    override fun onProviderDisabled(p: String) {}
+                }, mainLooper)
+            }
+        } catch (_: SecurityException) {
+            publishError("SAJWA does not have location permission. Allow approximate or precise location in Android settings.")
+        } catch (_: Exception) {
+            publishError("Could not read location. Turn on Location and check the app permission.")
+        }
+    }
+    private fun approximateCountry(lat: Double, lon: Double): String? {
+        return when {
+            lat in 22.5..26.5 && lon in 51.0..56.5 -> "AE"
+            lat in 20.5..26.8 && lon in 88.0..92.8 -> "BD"
+            lat in 23.5..37.5 && lon in 60.5..77.5 -> "PK"
+            lat in 6.0..37.5 && lon in 68.0..97.5 -> "IN"
+            lat in 16.0..33.5 && lon in 34.0..56.0 -> "SA"
+            lat in 1.1..1.5 && lon in 103.6..104.1 -> "SG"
+            lat in 0.8..7.5 && lon in 99.0..120.0 -> "MY"
+            lat in -11.0..6.5 && lon in 95.0..141.0 -> "ID"
+            lat in 22.0..32.0 && lon in 24.0..37.0 -> "EG"
+            else -> null
+        }
+    }
+
+    private fun publishPrayerData(location: Location) {
+        // Geocoding and prayer calculations run off the UI thread. The Android 13+
+        // Geocoder callback can be delivered on the main looper, so never wait for it
+        // while blocking the UI thread.
+        locationExecutor.execute {
+            try {
+                val country = try {
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        var code = approximateCountry(location.latitude, location.longitude)
+                            ?: Locale.getDefault().country.uppercase(Locale.US).ifBlank { "US" }
+                        val latch = java.util.concurrent.CountDownLatch(1)
+                        Geocoder(this, Locale.getDefault()).getFromLocation(location.latitude, location.longitude, 1) { list ->
+                            if (list.isNotEmpty()) code = list[0].countryCode ?: code
+                            latch.countDown()
+                        }
+                        latch.await(3, java.util.concurrent.TimeUnit.SECONDS)
+                        code
+                    } else {
+                        @Suppress("DEPRECATION")
+                        Geocoder(this, Locale.getDefault()).getFromLocation(location.latitude, location.longitude, 1)?.firstOrNull()?.countryCode
+                            ?: Locale.getDefault().country.uppercase(Locale.US).ifBlank { "US" }
+                    }
+                } catch (_: Exception) {
+                    approximateCountry(location.latitude, location.longitude)
+                        ?: Locale.getDefault().country.uppercase(Locale.US).ifBlank { "US" }
+                }
+                val method = when (country.uppercase(Locale.US)) {
+                    "AE" -> CalculationMethod.DUBAI
+                    "BD", "PK", "IN", "AF" -> CalculationMethod.KARACHI
+                    "SA" -> CalculationMethod.UMM_AL_QURA
+                    "SG", "MY", "ID" -> CalculationMethod.SINGAPORE
+                    "EG" -> CalculationMethod.EGYPTIAN
+                    else -> CalculationMethod.MUSLIM_WORLD_LEAGUE
+                }
+                val params = method.getParameters()
+                params.madhab = if (country.uppercase(Locale.US) in listOf("BD", "PK", "IN", "AF")) Madhab.HANAFI else Madhab.SHAFI
+                val coords = Coordinates(location.latitude, location.longitude)
+                val prayers = PrayerTimes(coords, DateComponents.from(Date()), params)
+                // Prayer times must still be displayed even if Android blocks exact alarms.
+                val alarmScheduled = try {
+                    PrayerAlarmScheduler.schedule(this, coords, params, country)
+                } catch (_: SecurityException) {
+                    false
+                } catch (_: Exception) {
+                    false
+                }
+                qiblaBearing = Qibla(coords).direction
+                magneticDeclination = GeomagneticField(location.latitude.toFloat(), location.longitude.toFloat(), location.altitude.toFloat(), System.currentTimeMillis()).declination
+                if (compassRequested) runOnUiThread { registerCompassSensors() }
+                val fmt = SimpleDateFormat("h:mm a", Locale.getDefault()).apply { timeZone = TimeZone.getDefault() }
+                val times = JSONArray()
+                listOf("Fajr" to prayers.fajr, "Sunrise" to prayers.sunrise, "Dhuhr" to prayers.dhuhr, "Asr" to prayers.asr, "Maghrib" to prayers.maghrib, "Isha" to prayers.isha).forEach { (name, date) ->
+                    times.put(JSONObject().put("name", name).put("time", fmt.format(date)).put("timestamp", date.time))
+                }
+                val data = JSONObject().put("ok", true).put("country", country).put("latitude", location.latitude).put("longitude", location.longitude)
+                    .put("method", method.name).put("madhab", params.madhab.name).put("times", times)
+                    .put("qibla", Qibla(coords).direction).put("timezone", TimeZone.getDefault().id).put("alarmsScheduled", alarmScheduled)
+                runOnUiThread {
+                    if (Build.VERSION.SDK_INT >= 33 && ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4103)
+                    }
+                    webView.evaluateJavascript("window.onSajwaPrayerData && window.onSajwaPrayerData(" + JSONObject.quote(data.toString()) + ")", null)
+                }
+            } catch (_: Exception) {
+                publishError("Prayer time calculation failed. Please try again.")
+            }
+        }
+    }
+
+    private fun publishError(message: String) {
+        runOnUiThread { webView.evaluateJavascript("window.onSajwaPrayerError && window.onSajwaPrayerError(" + JSONObject.quote(message) + ")", null) }
     private fun beginFirstRunSetupOrRefresh() {
         val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
         val locationGranted =
