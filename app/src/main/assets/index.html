@@ -686,6 +686,30 @@ body[data-theme="rose"] .feature-icon,body[data-theme="rose"] .prayer-cell.activ
 body[data-theme="sand"] .feature-icon,body[data-theme="sand"] .prayer-cell.active{background:linear-gradient(145deg,#98764c,#5c482f)}
 @media(max-width:760px){.settings-hero{padding:18px 16px;border-radius:19px}.settings-hero-mark{width:52px;height:52px;flex-basis:52px}.settings-hero h3{font-size:22px}.settings-section{padding:15px;border-radius:18px}.settings-theme-grid{gap:7px}.theme-preview{height:42px}.theme-choice{padding:7px}.theme-choice b{font-size:11px}.settings-inline-row{gap:10px}}
 
+
+/* Prayer tile visibility: cover both initial fallback markup and rendered markup. */
+#prayerDashboard #prayerGrid{visibility:visible!important;opacity:1!important}
+#prayerDashboard #prayerGrid .prayer-cell{display:flex!important;visibility:visible!important;opacity:1!important;color:var(--ink,#1b2a23)!important}
+#prayerDashboard #prayerGrid .prayer-cell b,
+#prayerDashboard #prayerGrid .prayer-cell > span,
+#prayerDashboard #prayerGrid .prayer-cell .prayer-cell-name{display:block!important;visibility:visible!important;opacity:1!important;color:var(--ink,#1b2a23)!important}
+#prayerDashboard #prayerGrid .prayer-cell > span,
+#prayerDashboard #prayerGrid .prayer-cell .prayer-cell-time{color:var(--sajwa-primary,#0b3b2d)!important}
+#prayerDashboard #prayerGrid .prayer-cell.active b,
+#prayerDashboard #prayerGrid .prayer-cell.active > span,
+#prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-name,
+#prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-time{color:var(--sajwa-on-primary,#fff)!important}
+body.dark #prayerDashboard #prayerGrid .prayer-cell:not(.active) b,
+body.dark #prayerDashboard #prayerGrid .prayer-cell:not(.active) > span,
+body.dark #prayerDashboard #prayerGrid .prayer-cell:not(.active) .prayer-cell-name{color:var(--ink,#edf2ed)!important}
+body.dark #prayerDashboard #prayerGrid .prayer-cell:not(.active) > span,
+body.dark #prayerDashboard #prayerGrid .prayer-cell:not(.active) .prayer-cell-time{color:var(--sajwa-accent-soft,#c7e9df)!important}
+/* Keep every prayer tile's text readable in light and dark palettes. */
+#prayerDashboard #prayerGrid .prayer-cell{color:var(--ink)!important;}
+#prayerDashboard #prayerGrid .prayer-cell:not(.active) .prayer-cell-name{color:var(--ink)!important;}
+#prayerDashboard #prayerGrid .prayer-cell:not(.active) .prayer-cell-time{color:var(--sajwa-primary)!important;opacity:1!important;}
+#prayerDashboard #prayerGrid .prayer-cell:not(.active) .prayer-cell-state{color:var(--muted)!important;opacity:1!important;}
+#prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-name,#prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-time{color:var(--sajwa-on-primary,#fff)!important;}
 </style>
 <!-- Authoritative Android WebView header/inset override. Android decor fitting already handles the status bar. -->
 <style id="sajwa-header-inset-fix">
@@ -1581,7 +1605,7 @@ body:not(.dark)[data-theme] .contentpanel p:not(.muted),body:not(.dark)[data-the
 .prayer-next-card{position:relative;margin-top:17px;padding:19px 18px 23px;border-radius:20px;display:flex;justify-content:space-between;align-items:center;gap:10px;overflow:hidden;background:radial-gradient(circle at 88% 12%,color-mix(in srgb,var(--sajwa-accent) 25%,transparent),transparent 38%),linear-gradient(125deg,var(--sajwa-dark-primary),var(--sajwa-primary) 65%,var(--sajwa-primary-2));color:var(--sajwa-on-primary);border:1px solid color-mix(in srgb,var(--sajwa-accent) 65%,transparent);box-shadow:0 12px 24px var(--sajwa-glow)}
 .prayer-next-copy,.prayer-count-wrap{display:flex;flex-direction:column;gap:5px;min-width:0}.prayer-next-copy>span:first-child,.prayer-count-wrap>span{font-size:9px;letter-spacing:1.3px;font-weight:800;color:var(--sajwa-accent-soft)}.prayer-next-copy strong{font:700 25px/1.15 "DM Sans","Hind Siliguri",sans-serif;color:#fff}.prayer-next-copy>span:last-child{font-size:12px;color:var(--sajwa-on-primary);opacity:.86}
 .prayer-count-wrap{text-align:right}.prayer-count-wrap strong{font:700 clamp(19px,5vw,27px)/1 "DM Sans",sans-serif;letter-spacing:1px;color:#fff;font-variant-numeric:tabular-nums}
-.prayer-progress{position:absolute;left:18px;right:18px;bottom:11px;height:3px;background:#ffffff35;border-radius:9px;overflow:hidden}.prayer-progress span{display:block;width:0;height:100%;border-radius:9px;background:var(--sajwa-accent);transition:width .5s linear}
+.prayer-progress{position:absolute;left:8px;right:8px;bottom:11px;height:3px;box-sizing:border-box;background:#ffffff35;border-radius:9px;overflow:hidden}.prayer-progress span{display:block;width:0;height:100%;border-radius:9px;background:var(--sajwa-accent);transition:width .5s linear}
 .prayer-list-head{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 9px;gap:8px}.prayer-list-head strong{font-size:13px;color:var(--ink)}.prayer-list-head span{font-size:10px;color:var(--muted)}
 .prayer-dashboard .prayer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:0}.prayer-dashboard .prayer-cell{min-width:0;padding:12px 8px;border-radius:15px;background:var(--sajwa-tint);border:1px solid var(--sajwa-outline);text-align:left}.prayer-dashboard .prayer-cell b{font-size:12px;color:var(--ink)!important}.prayer-dashboard .prayer-cell span{font:700 15px/1.3 "DM Sans","Noto Sans Bengali",sans-serif;color:var(--sajwa-primary)!important;margin-top:5px;font-variant-numeric:tabular-nums}.prayer-dashboard .prayer-cell.active{background:linear-gradient(145deg,var(--sajwa-primary-2),var(--sajwa-primary))!important;border-color:var(--sajwa-accent)!important}.prayer-dashboard .prayer-cell.active b,.prayer-dashboard .prayer-cell.active span{color:var(--sajwa-on-primary)!important}
 .fasting-times{display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:12px;margin-top:15px;padding:13px 14px;border:1px solid var(--sajwa-outline);border-radius:17px;background:linear-gradient(120deg,var(--sajwa-tint),var(--sajwa-card-2))}
@@ -1635,83 +1659,13 @@ body.dark .quran-pronunciation-missing{background:rgba(255,255,255,.08);color:va
 .home-adhan-toggle.is-on{background:linear-gradient(135deg,rgba(224,199,147,.22),rgba(255,255,255,.08));border-color:rgba(231,207,157,.82)}
 .home-adhan-toggle.is-on .home-adhan-state{background:#a9d5a6;box-shadow:0 0 0 3px rgba(169,213,166,.17),0 0 10px rgba(169,213,166,.5)}
 @media(max-width:760px){.sajwa-hero-actions{gap:7px;margin-top:18px}.sajwa-hero-actions .primary,.sajwa-hero-actions .ghost,.home-adhan-toggle{min-height:39px;padding:8px 10px;font-size:11px;border-radius:12px}.home-adhan-toggle{gap:6px}}
-body[data-theme] .home-adhan-toggle{color:var(--sajwa-on-primary)!important;border-color:var(--sajwa-accent)!important}
-body[data-theme] .home-adhan-toggle.is-on{background:linear-gradient(135deg,var(--sajwa-primary-2),var(--sajwa-primary))!important}
-body[data-theme] .home-adhan-toggle .home-adhan-state{background:var(--sajwa-accent)!important}
+body[data-theme] .home-adhan-toggle{color:var(--sajwa-on-primary)!important;border:1px solid var(--sajwa-accent)!important;background:color-mix(in srgb,var(--sajwa-primary) 9%,var(--surface))!important;box-shadow:inset 0 1px color-mix(in srgb,var(--sajwa-accent) 22%,transparent),0 5px 15px #00000012!important}
+body[data-theme] .home-adhan-toggle.is-on{color:var(--sajwa-on-primary)!important;background:linear-gradient(135deg,var(--sajwa-primary-2),var(--sajwa-primary))!important;border-color:var(--sajwa-accent)!important}
+body[data-theme] .home-adhan-toggle:not(.is-on) .home-adhan-state{background:var(--muted)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--muted) 18%,transparent)!important}
+body[data-theme] .home-adhan-toggle.is-on .home-adhan-state{background:var(--sajwa-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--sajwa-accent) 25%,transparent)!important}
+body.dark[data-theme] .home-adhan-toggle:not(.is-on){background:color-mix(in srgb,var(--sajwa-primary) 20%,var(--surface))!important;color:var(--ink)!important}
 </style>
-<style id="sajwa-emerald-gold-full-redesign">
-:root{--lux-forest:#032b25;--lux-deep:#011a18;--lux-green:#075344;--lux-gold:#d8b66d;--lux-cream:#f7e8cc;--lux-ink:#172a25}
-html,body{background:radial-gradient(ellipse at 50% 0%,#14594c 0%,#052d28 42%,#011b19 100%)!important;color:#f8f1e3}
-body{background-attachment:fixed!important}
-header,.app-header,.topbar{background:linear-gradient(105deg,#032c27f5,#075345f2)!important;border-bottom:1px solid rgba(220,185,111,.52)!important;box-shadow:0 8px 28px #00130f66!important}
-header .brand,.brandname,.brandtitle{color:#f1d99f!important}
-header button,.headtools button,.headtools select{border:1px solid rgba(224,190,121,.55)!important;background:linear-gradient(145deg,#126452,#06382f)!important;color:#f8e8c3!important;border-radius:14px!important}
-main{max-width:1180px!important}
-.view{color:#f7efdf}
-#home{display:flex;flex-direction:column;gap:22px}
-#home #prayerDashboard{order:0}
-#home>.hero{order:1}
-#home>.sectionhead,#home>.home-tools,#home>.feature-section,#home>.daily-card{order:2}
-.prayer-dashboard{position:relative;overflow:hidden;background:linear-gradient(145deg,#f8edda 0%,#ead4ad 100%)!important;color:#183a31!important;border:1px solid #d7b66e!important;border-radius:24px!important;padding:23px!important;box-shadow:0 16px 36px #00140f70,inset 0 1px #fff!important}
-.prayer-dashboard:before{content:"۞";position:absolute;right:16px;top:-48px;font-size:210px;line-height:1;color:#9e7b3a;opacity:.08;pointer-events:none}
-.prayer-dash-head{position:relative;z-index:1;align-items:center}
-.prayer-kicker,.prayer-next-copy>span:first-child{color:#927039!important;letter-spacing:2px!important;font-weight:800}
-.prayer-dash-head h2{color:#123b31!important;font-family:Georgia,serif!important;font-size:clamp(24px,3vw,32px)!important}
-.prayer-meta,.prayer-dashboard .muted{color:#65766b!important}
-.prayer-location-btn{background:linear-gradient(135deg,#075443,#032b25)!important;color:#fff0d0!important;border:1px solid #c9a65c!important;border-radius:14px!important}
-.prayer-next-card{background:linear-gradient(120deg,#063a32,#08705a)!important;border:1px solid #d7b66e!important;border-radius:19px!important;box-shadow:0 9px 22px #174c3b33!important;color:#fff4dc!important}
-.prayer-next-card *{color:#fff2d6!important}
-.prayer-progress{background:#ffffff35!important}
-.prayer-progress span{background:linear-gradient(90deg,#d8b66d,#fff0bd)!important}
-.prayer-list-head strong{color:#173c31!important}
-.prayer-list-head span{color:#6e796e!important}
-.prayer-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
-.prayer-cell{min-height:88px!important;padding:14px 12px!important;border-radius:17px!important;background:linear-gradient(150deg,#fffaf0,#ead9bc)!important;border:1px solid #d5bd91!important;box-shadow:0 5px 13px #3e38251b,inset 0 1px #fff!important;color:#183b31!important}
-.prayer-cell b{color:#345b4b!important;font-size:14px!important}
-.prayer-cell span{color:#123d32!important;font-weight:800!important;font-size:17px!important}
-.prayer-cell.active,.prayer-cell.current,.prayer-cell.next{background:linear-gradient(145deg,#08735b,#034336)!important;border:1px solid #e4c47a!important;box-shadow:0 0 0 2px #d6b66b55,0 8px 20px #034b3d44!important}
-.prayer-cell.active b,.prayer-cell.active span,.prayer-cell.current b,.prayer-cell.current span,.prayer-cell.next b,.prayer-cell.next span{color:#fff0ce!important}
-.fasting-times{background:linear-gradient(120deg,#f4e4c8,#fff6e6)!important;border:1px solid #d6b875!important;border-radius:17px!important;color:#173b31!important}
-.fasting-times strong,.fasting-times small,.fasting-title strong{color:#244b3d!important}
-.hero{position:relative;overflow:hidden;min-height:300px!important;display:flex;align-items:center;border:1px solid #d8b66d!important;border-radius:25px!important;background:radial-gradient(circle at 85% 35%,#16725e 0%,transparent 43%),linear-gradient(125deg,#032a24 0%,#075345 60%,#0d6754 100%)!important;box-shadow:0 18px 42px #00130f80,inset 0 1px #ffffff2b!important}
-.hero:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 88% 92%,transparent 0 22px,#d9bb7830 23px 24px,transparent 25px 43px);mask-image:linear-gradient(90deg,transparent 35%,#000 100%);pointer-events:none}
-.hero-copy{position:relative;z-index:2;max-width:720px!important;padding:32px!important}
-.hero .eyebrow{color:#e3c783!important;letter-spacing:3px!important;font-weight:800}
-.hero h1{color:#fff0cf!important;font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(32px,5vw,52px)!important;line-height:1.13!important;text-shadow:0 3px 18px #001a15}
-.hero p{color:#e5e8d9!important;max-width:560px;font-size:16px!important;line-height:1.7!important}
-.hero-art{opacity:.58!important;filter:drop-shadow(0 0 15px #e0c17b55)}
-.sajwa-hero-actions{gap:10px!important}
-.sajwa-hero-actions .primary{background:linear-gradient(135deg,#ffe7a9,#d7ad5d)!important;color:#173b30!important;border:1px solid #fff0c9!important;box-shadow:0 7px 18px #001c175c!important}
-.sajwa-hero-actions .ghost,.home-adhan-toggle{background:linear-gradient(135deg,#0b594a,#03352e)!important;color:#fff0d1!important;border:1px solid #d4b36d!important}
-.home-adhan-toggle.is-on{background:linear-gradient(135deg,#d9b86e,#f5dfa7)!important;color:#183c30!important}
-.sectionhead h2,.section-title,.feature-section-head h3{color:#f4dfb1!important}
-.sectionhead .muted,.feature-section-head>span{color:#d3c9ae!important}
-.home-search,.home-tabs,.feature,.daily-card{border-color:#b99a5d!important}
-.home-search{background:#f6ead6!important;color:#173b30!important}
-.home-search input{color:#183a30!important}
-.home-tab{color:#eadcbf!important}
-.home-tab.active{background:linear-gradient(135deg,#d9b86e,#f5dfa7)!important;color:#173b30!important}
-.feature{background:linear-gradient(145deg,#fff0d8,#e8d1a9)!important;color:#183a30!important;border:1px solid #d1b16c!important;border-radius:18px!important;box-shadow:0 7px 17px #00150f55!important}
-.feature strong,.feature small,.feature-copy{color:#183a30!important}
-.feature-icon{background:linear-gradient(145deg,#08745c,#034235)!important;color:#ffe7a9!important;border:1px solid #d8b66d!important}
-.viewtop h2,.viewtop h3{color:#f5e4bd!important}
-.viewtop p{color:#d5cbb6!important}
-.back,.smallbtn,.field,.search,.readerbar select{border-radius:13px!important}
-.back,.smallbtn{background:linear-gradient(135deg,#0b604e,#03352e)!important;color:#ffedc8!important;border:1px solid #d5b66f!important}
-.settings-section,.settings-hero,.reader-layout,.listpanel,.readingpanel,.tasbeeh-shell,.compass-shell,.learn-panel,.dua-card,.notice,.tracker-card{border:1px solid #c7a866!important;border-radius:20px!important;box-shadow:0 12px 28px #00140f55!important}
-.settings-section,.readingpanel,.listpanel,.learn-panel,.tracker-card{background:linear-gradient(145deg,#fff0d9,#ead4af)!important;color:#183b30!important}
-.settings-section h3,.settings-section h2,.settings-section label,.settings-section p,.readingpanel h3,.readingpanel .muted{color:#183b30!important}
-.settings-hero,.tasbeeh-shell,.compass-shell{background:radial-gradient(circle at 85% 10%,#146b57,transparent 45%),linear-gradient(145deg,#032b25,#075344)!important;color:#f8e8c4!important}
-.tasbeeh-count,.tasbeeh-dhikr,.tasbeeh-count-label,.tasbeeh-shell label{color:#ffe9b8!important}
-.tasbeeh-bead{border:2px solid #e1c078!important;background:radial-gradient(circle at 35% 25%,#16846a,#034235 72%)!important;box-shadow:0 0 0 8px #d7b66d20,0 12px 30px #00130f88!important}
-.ayah,.ayah-card,.surah-item,.prayer-cell,.theme-choice{border-radius:16px!important}
-.bottom-nav,nav.bottom-nav,.nav-bar{background:linear-gradient(110deg,#032b25f5,#075344f5)!important;border:1px solid #d2b16c!important;box-shadow:0 -8px 32px #00130f88!important}
-.bottom-nav button,.nav-bar button{color:#e9dec4!important}
-.bottom-nav button.active,.nav-bar button.active{background:linear-gradient(145deg,#d9b86e,#f5dfa7)!important;color:#163b30!important;border-radius:15px!important}
-button:focus-visible{outline:2px solid #e5c77f!important;outline-offset:3px}
-@media(max-width:600px){.prayer-dashboard{padding:17px!important}.prayer-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.prayer-cell{min-height:80px!important;padding:11px 9px!important}.prayer-cell b{font-size:12px!important}.prayer-cell span{font-size:15px!important}.hero{min-height:290px!important}.hero-copy{padding:23px!important}.hero-art{opacity:.3!important;position:absolute;right:-65px;bottom:-25px;width:230px}.hero h1{font-size:34px!important}.hero p{font-size:14px!important}.sajwa-hero-actions{display:flex;flex-wrap:wrap}.sajwa-hero-actions>*{flex:1 1 auto}}
-@media(prefers-reduced-motion:no-preference){.feature,.prayer-cell,.theme-choice,.home-adhan-toggle{transition:transform .22s ease,box-shadow .22s ease}.feature:active,.theme-choice:active{transform:scale(.985)}}
-</style>
+
 <style id="sajwa-reference-contrast-prayer-fix">
 :root{--ref-gold:#d5b36c;--ref-ink:#19372f}
 .viewtop h2,.viewtop h3{color:#fff0cb!important}.viewtop p{color:#e4dac4!important;opacity:1!important}
@@ -1906,7 +1860,53 @@ body.dark[data-theme] .prayer-dashboard .prayer-cell{background:linear-gradient(
 }
 </style>
 
-</head><body>
+
+
+
+<style id="sajwa-brand-theme-polish-v1">
+body[data-theme="pink"]{--forest:#74364f;--forest2:#a94f72;--gold:#c36b91;--gold2:#f6d7e4;--paper:#fff5f8;--surface:#fff;--ink:#3c2430;--muted:#765d68;--line:#efdce4;--soft:#f9eaf0;--sajwa-primary:#74364f;--sajwa-primary-2:#a94f72;--sajwa-accent:#d78eac;--sajwa-accent-soft:#f8dce8;--sajwa-on-primary:#fff9fc;--sajwa-tint:#fae8ef;--sajwa-card:#fffdfd;--sajwa-card-2:#fff0f5;--sajwa-outline:#edcfdd;--sajwa-glow:rgba(116,54,79,.18);--sajwa-dark-primary:#351923}
+body.dark[data-theme="pink"]{--paper:#21151c;--surface:#30202a;--ink:#fff0f6;--muted:#d4b6c4;--line:#513746;--soft:#3b2632;--sajwa-primary:#4c2638;--sajwa-primary-2:#713b55;--sajwa-accent:#d18aaa;--sajwa-accent-soft:#f2c9dc;--sajwa-on-primary:#fff7fb;--sajwa-tint:#402837;--sajwa-card:#30202a;--sajwa-card-2:#3a2732;--sajwa-outline:#604052;--sajwa-glow:rgba(209,138,170,.16);--sajwa-dark-primary:#21131a}
+body[data-theme="pink"] header,body[data-theme="pink"] .bottomnav{background:#74364f!important}
+body[data-theme="pink"] .hero{background:radial-gradient(ellipse at 82% 25%,#d78eac 0,transparent 42%),linear-gradient(120deg,#492334,#8d4562)!important}
+body[data-theme="pink"] .feature-icon,body[data-theme="pink"] .prayer-cell.active{background:linear-gradient(145deg,#a94f72,#74364f)!important}
+body[data-theme="pink"] .primary,body[data-theme="pink"] .home-adhan-toggle{background:linear-gradient(135deg,#a94f72,#74364f)!important;color:#fff!important}
+body[data-theme="pink"] .theme-pink{background:linear-gradient(120deg,#51283a,#d78eac)}
+body[data-theme] .settings-section,body[data-theme] .card,body[data-theme] .contentpanel,body[data-theme] .feature,body[data-theme] .prayer-cell,body[data-theme] .settings-action,body[data-theme] .settings-select,body[data-theme] .theme-choice{color:var(--ink);background-color:var(--surface)}
+body[data-theme] .muted,body[data-theme] .settings-heading p,body[data-theme] .settings-inline-row small,body[data-theme] .settings-control small,body[data-theme] .theme-choice small{color:var(--muted)!important;opacity:1}
+body[data-theme] input,body[data-theme] select,body[data-theme] textarea{color:var(--ink);background-color:var(--surface);border-color:var(--line)}
+body[data-theme] button:focus-visible,body[data-theme] select:focus-visible,body[data-theme] input:focus-visible,body[data-theme] textarea:focus-visible{outline:3px solid var(--sajwa-accent)!important;outline-offset:3px}
+body[data-theme] .theme-choice.active{border:2px solid var(--sajwa-primary);box-shadow:0 0 0 3px var(--sajwa-glow)}
+body[data-theme] .brandname{color:var(--sajwa-accent-soft)!important}
+body[data-theme] .brandtag{color:#fff!important;opacity:.9}
+html[lang="bn"] .brandname,html[lang="bn"] .brandtag{font-family:"Noto Sans Bengali","Hind Siliguri",sans-serif!important;letter-spacing:0!important}
+html[lang="ar"] body,html[lang="ar"] button,html[lang="ar"] input,html[lang="ar"] select,html[lang="ar"] .brandname,html[lang="ar"] .brandtag{font-family:"Amiri","Noto Naskh Arabic",serif}
+html[lang="ar"] .brandname{font-size:24px!important;letter-spacing:0!important}
+html[lang="ar"] .brandtag{font-size:14px!important;letter-spacing:0!important}
+@media(prefers-reduced-motion:reduce){body[data-theme] *,body[data-theme] *:before,body[data-theme] *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style id="read-quran-hub">
+.read-quran-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0 30px}
+.read-quran-card{appearance:none;border:1px solid var(--sajwa-outline);border-radius:28px;min-height:300px;padding:28px 25px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:20px;color:var(--sajwa-on-primary);cursor:pointer;box-shadow:0 14px 34px #001d2020;transition:transform .18s ease,box-shadow .18s ease}
+.read-quran-card:active{transform:scale(.985)}
+.read-quran-card.online{background:linear-gradient(145deg,var(--sajwa-primary),var(--sajwa-dark-primary))}
+.read-quran-card.library{background:linear-gradient(145deg,var(--sajwa-primary-2),var(--sajwa-primary))}
+.read-quran-icon{font-size:48px;line-height:1;color:var(--sajwa-accent-soft);font-family:serif}
+.read-quran-card strong{font-size:clamp(22px,4vw,32px);font-weight:750;letter-spacing:-.7px}
+.read-quran-description{font-size:17px;line-height:1.55;opacity:.88;min-height:52px}
+.read-quran-tag{border-radius:999px;padding:8px 14px;font-size:14px;font-weight:650;margin-top:auto}
+.online-tag,.library-tag{background:color-mix(in srgb,var(--sajwa-primary-2) 18%,var(--sajwa-card));color:var(--sajwa-primary);border:1px solid color-mix(in srgb,var(--sajwa-accent) 42%,transparent)}
+body.dark .online-tag,body.dark .library-tag{background:color-mix(in srgb,var(--sajwa-primary-2) 42%,var(--sajwa-dark-primary));color:var(--sajwa-on-primary);border-color:color-mix(in srgb,var(--sajwa-accent) 48%,transparent)}
+.pdf-library-list{display:grid;gap:14px;margin:18px 0}
+.pdf-book-card{display:flex;align-items:center;gap:16px;padding:18px;border-radius:22px;background:var(--sajwa-card-2);border:1px solid var(--sajwa-outline);color:var(--ink)}
+.pdf-book-icon{width:58px;height:68px;flex:0 0 58px;border-radius:14px;display:grid;place-items:center;background:var(--sajwa-tint);color:var(--sajwa-accent);font-size:32px}
+.pdf-book-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.pdf-book-info strong{font-size:17px;color:var(--ink)}
+.pdf-book-info span,.pdf-book-info small{font-size:13px;color:var(--muted)}
+.pdf-open-button{white-space:nowrap;padding:10px 14px}
+#quranOnlinePanel .viewtop{margin-top:4px}
+@media(max-width:620px){.read-quran-options{grid-template-columns:1fr;gap:14px}.read-quran-card{min-height:235px;padding:24px;gap:14px}.read-quran-card strong{font-size:26px}.pdf-book-card{flex-wrap:wrap}.pdf-book-info{min-width:calc(100% - 85px)}.pdf-open-button{margin-left:74px}}
+body.dark[data-theme] .pdf-book-card{background:linear-gradient(145deg,var(--surface),var(--soft));border-color:var(--line)}
+</style></head><body>
 
 <div id="appIntro" role="dialog" aria-label="SAJWA welcome animation">
  <button class="intro-skip" onclick="dismissIntro()">Skip</button>
@@ -1923,7 +1923,7 @@ body.dark[data-theme] .prayer-dashboard .prayer-cell{background:linear-gradient(
   <div class="intro-name">SAJWA</div><div class="intro-tag">FIND PEACE IN FAITH</div><div class="intro-line"></div>
  </div>
 </div>
-<header><div class="brand"><div class="brandmark" aria-label="SAJWA logo"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 3.5 28.2 15.8 40.5 20 28.2 24.2 24 36.5 19.8 24.2 7.5 20 19.8 15.8 24 3.5Z" stroke="#f3e5c2" stroke-width="1.5"/><path d="M24 11.5 27 20l8.5 3-8.5 3-3 8.5-3-8.5-8.5-3 8.5-3 3-8.5Z" fill="#d6b779"/><circle cx="24" cy="23" r="3.2" fill="#082c23"/><path d="M24 1v5M24 42v5M1 24h5M42 24h5" stroke="#f3e5c2" stroke-width="1.2" stroke-linecap="round"/></svg></div><div><div class="brandname">SAJWA</div><div class="brandtag">FIND PEACE IN FAITH</div></div></div><div class="headtools"><select id="lang" aria-label="Language"><option value="en">English</option><option value="bn">বাংলা</option></select><button class="iconbtn" id="theme" aria-label="Toggle theme">☾</button></div></header>
+<header><div class="brand"><div class="brandmark" aria-label="SAJWA logo"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 3.5 28.2 15.8 40.5 20 28.2 24.2 24 36.5 19.8 24.2 7.5 20 19.8 15.8 24 3.5Z" stroke="#f3e5c2" stroke-width="1.5"/><path d="M24 11.5 27 20l8.5 3-8.5 3-3 8.5-3-8.5-8.5-3 8.5-3 3-8.5Z" fill="#d6b779"/><circle cx="24" cy="23" r="3.2" fill="#082c23"/><path d="M24 1v5M24 42v5M1 24h5M42 24h5" stroke="#f3e5c2" stroke-width="1.2" stroke-linecap="round"/></svg></div><div><div class="brandname">SAJWA</div><div class="brandtag">FIND PEACE IN FAITH</div></div></div><div class="headtools"><select id="lang" aria-label="Language"><option value="en">English</option><option value="bn">বাংলা</option><option value="ar">العربية</option></select><button class="iconbtn" id="theme" aria-label="Toggle theme">☾</button></div></header>
 <main>
 <section id="home" class="view active">
 <section class="prayer prayer-dashboard" id="prayerDashboard">
@@ -1966,7 +1966,36 @@ body.dark[data-theme] .prayer-dashboard .prayer-cell{background:linear-gradient(
   <div id="featureNoResults" class="notice" hidden>No matching feature. Try another search.</div>
 </div><div class="daily daily-reflection" id="dailyReflection"><div class="daily-reflection-copy"><div class="eyebrow" style="color:#947747" id="dailyKind">A VERSE TO REFLECT ON</div><div class="arabic daily-arabic" id="dailyArabic" lang="ar">أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</div><p class="daily-meaning" id="dailyMeaning" lang="en">Surely, in the remembrance of Allah do hearts find comfort.</p><div class="daily-reference" id="dailyReference">Quran 13:28</div><div class="daily-next">Refreshes every 5 minutes · আয়াত ও হাদিসের অর্থ</div></div><div class="orn daily-orn">۞</div></div>
 </section>
-<section id="quranView" class="view"><div class="viewtop"><button class="back" onclick="openView('home')">← Back</button><div><h2>Al-Quran</h2><p>Read, reflect and listen</p></div></div><div class="reader-layout"><aside class="listpanel"><input id="surahSearch" class="search" placeholder="Search surah..." oninput="filterSurahs()"><div id="surahList" class="surahlist"><div class="loading">Loading 114 surahs…</div></div></aside><article class="readingpanel"><div class="readerbar"><div><h3 id="readerTitle">Select a Surah</h3><div class="muted" id="readerMeta">The Noble Quran</div></div><select id="translation" onchange="onQuranTranslationChange()"><option value="bn.bengali">বাংলা অর্থ</option><option value="en.sahih">English meaning</option><option value="en.transliteration">English pronunciation</option><option value="bn.pronunciation">বাংলা উচ্চারণ</option></select></div><div class="quran-reading-modes"><button type="button" class="smallbtn active" id="surahModeBtn" onclick="setQuranReadingMode('surah')">Surah view</button><button type="button" class="smallbtn" id="mushafModeBtn" onclick="setQuranReadingMode('mushaf')">Mushaf pages</button></div><div id="ayahList"><div class="loading">Choose a surah to begin reading.</div></div><div class="reader-foot"><button class="smallbtn" onclick="changeSurah(-1)">← Previous</button><button class="smallbtn" onclick="changeSurah(1)">Next →</button></div></article></div><div class="notice">Quran text and translations are retrieved from AlQuran Cloud. Arabic is shown alongside the selected translation. An internet connection is currently required; offline Quran downloads are a later milestone.</div></section>
+<section id="quranView" class="view">
+<div id="quranHub">
+  <div class="viewtop"><button class="back" onclick="openView('home')">← Back</button><div><h2>Read Quran</h2><p>Choose how you would like to read</p></div></div>
+  <div class="read-quran-options">
+    <button class="read-quran-card online" type="button" onclick="openQuranOnline()">
+      <span class="read-quran-icon" aria-hidden="true">♧</span>
+      <strong>Online Read</strong>
+      <span class="read-quran-description">Current Quran Reading System</span>
+      <span class="read-quran-tag online-tag">Existing features</span>
+    </button>
+    <button class="read-quran-card library" type="button" onclick="openQuranLibrary()">
+      <span class="read-quran-icon" aria-hidden="true">▤</span>
+      <strong>Book Library</strong>
+      <span class="read-quran-description">Different Islamic Books and Quran PDFs</span>
+      <span class="read-quran-tag library-tag">New section</span>
+    </button>
+  </div>
+</div>
+<div id="quranOnlinePanel" hidden><div class="viewtop"><button class="back" onclick="openQuranHub()">← Back</button><div><h2>Al-Quran</h2><p>Read, reflect and listen</p></div></div><div class="reader-layout"><aside class="listpanel"><input id="surahSearch" class="search" placeholder="Search surah..." oninput="filterSurahs()"><div id="surahList" class="surahlist"><div class="loading">Loading 114 surahs…</div></div></aside><article class="readingpanel"><div class="readerbar"><div><h3 id="readerTitle">Select a Surah</h3><div class="muted" id="readerMeta">The Noble Quran</div></div><select id="translation" onchange="onQuranTranslationChange()"><option value="bn.bengali">বাংলা অর্থ</option><option value="en.sahih">English meaning</option><option value="en.transliteration">English pronunciation</option><option value="bn.pronunciation">বাংলা উচ্চারণ</option></select></div><div class="quran-reading-modes"><button type="button" class="smallbtn active" id="surahModeBtn" onclick="setQuranReadingMode('surah')">Surah view</button><button type="button" class="smallbtn" id="mushafModeBtn" onclick="setQuranReadingMode('mushaf')">Mushaf pages</button></div><div id="ayahList"><div class="loading">Choose a surah to begin reading.</div></div><div class="reader-foot"><button class="smallbtn" onclick="changeSurah(-1)">← Previous</button><button class="smallbtn" onclick="changeSurah(1)">Next →</button></div></article></div><div class="notice">Quran text and translations are retrieved from AlQuran Cloud. Arabic is shown alongside the selected translation. An internet connection is currently required; offline Quran downloads are a later milestone.</div></div>
+<div id="quranLibraryPanel" hidden>
+  <div class="viewtop"><button class="back" onclick="openQuranHub()">← Back</button><div><h2>Book Library</h2><p>Islamic books and Quran editions</p></div></div>
+  <div class="pdf-library-list">
+    <article class="pdf-book-card">
+      <div class="pdf-book-icon" aria-hidden="true">۞</div>
+      <div class="pdf-book-info"><strong>The Holy Quran</strong><span>Arabic Mushaf · Book</span><small>Read the complete Quran in page format</small></div>
+      <button type="button" class="primary pdf-open-button" onclick="openQuranPdf()">Read Book</button>
+    </article>
+  </div>
+</div>
+</section>
 <section id="hadithView" class="view">
 <div class="viewtop"><button class="back" onclick="openView('home')">← Back</button><div><h2>Hadith Library</h2><p>Six trusted collections · Arabic · বাংলা · English</p></div></div>
 <div class="contentpanel">
@@ -2005,6 +2034,7 @@ body.dark[data-theme] .prayer-dashboard .prayer-cell{background:linear-gradient(
 <button class="theme-choice" data-theme-choice="midnight" onclick="applySajwaTheme('midnight')"><span class="theme-preview theme-midnight"><i></i><i></i><i></i></span><b>Midnight</b><small>Deep focus</small><span class="theme-check">✓</span></button>
 <button class="theme-choice" data-theme-choice="royal" onclick="applySajwaTheme('royal')"><span class="theme-preview theme-royal"><i></i><i></i><i></i></span><b>Royal</b><small>Quiet luxury</small><span class="theme-check">✓</span></button>
 <button class="theme-choice" data-theme-choice="rose" onclick="applySajwaTheme('rose')"><span class="theme-preview theme-rose"><i></i><i></i><i></i></span><b>Rose</b><small>Warm & gentle</small><span class="theme-check">✓</span></button>
+<button class="theme-choice" data-theme-choice="pink" onclick="applySajwaTheme('pink')"><span class="theme-preview theme-pink"><i></i><i></i><i></i></span><b>Pink</b><small>Soft blush</small><span class="theme-check">✓</span></button>
 <button class="theme-choice" data-theme-choice="sand" onclick="applySajwaTheme('sand')"><span class="theme-preview theme-sand"><i></i><i></i><i></i></span><b>Sand</b><small>Soft neutral</small><span class="theme-check">✓</span></button>
 </div>
 <div class="settings-inline-row"><div><b>Dark appearance</b><small>Use a darker version of your selected theme</small></div><button id="settingsDarkToggle" class="settings-switch" role="switch" aria-checked="false" onclick="setTheme(!document.body.classList.contains('dark'));syncSettingsControls()"><span></span></button></div>
@@ -2023,7 +2053,7 @@ body.dark[data-theme] .prayer-dashboard .prayer-cell{background:linear-gradient(
 </div>
 <div class="settings-section">
 <div class="settings-heading"><span class="settings-heading-icon">⌁</span><div><h3>Language & privacy</h3><p>Your choices stay on this device</p></div></div>
-<div class="settings-control"><label for="settingsLanguage"><b>App language</b><small>Change all supported interface labels</small></label><select id="settingsLanguage" class="settings-select" onchange="setLang(this.value)"><option value="en">English</option><option value="bn">বাংলা</option></select></div>
+<div class="settings-control"><label for="settingsLanguage"><b>App language</b><small>Change all supported interface labels</small></label><select id="settingsLanguage" class="settings-select" onchange="setLang(this.value)"><option value="en">English</option><option value="bn">বাংলা</option><option value="ar">العربية</option></select></div>
 <div class="settings-privacy-note"><span>🔒</span><p><b>Your worship, your privacy.</b><br>App preferences, counters and saved items are kept in this app's local storage. Cloud sync is not enabled.</p></div>
 </div>
 <div class="settings-section settings-support">
@@ -2047,40 +2077,191 @@ window.__sajwaIntroWatchdog=setTimeout(()=>{const intro=document.getElementById(
 window.addEventListener('error',()=>{const intro=document.getElementById('appIntro');if(intro)intro.classList.add('dismissed');});
 window.addEventListener('unhandledrejection',()=>{const intro=document.getElementById('appIntro');if(intro)intro.classList.add('dismissed');});
 
-function showDiagnostics(){const out=document.getElementById('diagnosticsOutput');if(!out)return;const base={js:'running',language:document.documentElement.lang,theme:document.body.classList.contains('dark')?'dark':'light',bridge:!!window.SajwaNative,lastError:window.__sajwaLastError||localStorage.getItem('sajwa-last-error')||'none'};out.textContent='Checking Android bridge…';try{if(window.SajwaNative&&typeof SajwaNative.getDiagnostics==='function'){base.android=JSON.parse(SajwaNative.getDiagnostics());out.textContent=JSON.stringify(base,null,2)}else{base.android='Bridge missing';out.textContent=JSON.stringify(base,null,2)}}catch(e){base.bridgeError=String(e);out.textContent=JSON.stringify(base,null,2)}}
+function showDiagnostics(){const out=document.getElementById('diagnosticsOutput');if(!out)return;out.style.display='block';out.style.minHeight='40px';const base={js:'running',language:document.documentElement.lang,theme:document.body.classList.contains('dark')?'dark':'light',bridge:!!window.SajwaNative,lastError:window.__sajwaLastError||localStorage.getItem('sajwa-last-error')||'none'};out.textContent='Checking Android bridge…';try{if(window.SajwaNative&&typeof SajwaNative.getDiagnostics==='function'){base.android=JSON.parse(SajwaNative.getDiagnostics());out.textContent=JSON.stringify(base,null,2)}else{base.android='Bridge missing';out.textContent=JSON.stringify(base,null,2)}}catch(e){base.bridgeError=String(e);out.textContent=JSON.stringify(base,null,2)}}
 const $=id=>document.getElementById(id);let currentView='home',surahs=[],currentSurah=1,prayerData=null,tasCount=Number(localStorage.getItem('sajwa-count')||0),hadithEdition=null;
 
 const sajwaTranslations={
 bn:{
 "FIND PEACE IN FAITH":"ঈমানের পথে প্রশান্তি","A MOMENT OF STILLNESS":"একটু প্রশান্তির মুহূর্ত","Let your heart find its way back.":"আপনার হৃদয় ফিরে আসুক প্রশান্তির পথে।","A thoughtful space for Quran, prayer and remembrance — made for your everyday journey.":"কুরআন, নামাজ ও আল্লাহর স্মরণের জন্য আপনার প্রতিদিনের সঙ্গী।","Read the Quran":"কুরআন পড়ুন","Prayer times":"নামাজের সময়","Set your location for accurate local times":"সঠিক স্থানীয় সময় পেতে অবস্থান নির্ধারণ করুন","Use location":"অবস্থান ব্যবহার করুন","Refresh location":"অবস্থান হালনাগাদ করুন","Your spiritual space":"আপনার ইবাদতের জগৎ","A little every day makes a difference":"প্রতিদিনের অল্প আমলও গুরুত্বপূর্ণ","Search Quran, Qibla, duas, tracker…":"কুরআন, কিবলা, দোয়া বা ট্র্যাকার খুঁজুন…","All features":"সব ফিচার","Daily worship":"দৈনন্দিন ইবাদত","Learn & explore":"জানুন ও শিখুন","Tools":"অন্যান্য টুলস","YOUR DAILY ROUTINE":"আপনার প্রতিদিনের আমল","GROW YOUR KNOWLEDGE":"জ্ঞান বৃদ্ধি করুন","PLAN & PERSONALISE":"পরিকল্পনা ও ব্যক্তিগত সেটিংস","Al-Quran":"আল-কুরআন","Read, listen & understand":"পড়ুন, শুনুন ও বুঝুন","Prayer & Adhan":"নামাজ ও আজান","Times, alerts & recitation":"সময়, অ্যালার্ট ও তিলাওয়াত","Qibla compass":"কিবলা কম্পাস","Find the Kaaba direction":"কাবার দিক নির্ণয় করুন","Dua & Azkar":"দোয়া ও আজকার","Daily duas & remembrance":"প্রতিদিনের দোয়া ও জিকির","Digital Tasbeeh":"ডিজিটাল তাসবিহ","Count your daily dhikr":"প্রতিদিনের জিকির গণনা করুন","Prayer tracker":"নামাজ ট্র্যাকার","Track salah & qada":"নামাজ ও কাজা হিসাব রাখুন","Hadith library":"হাদিস সংকলন","Explore trusted collections":"নির্ভরযোগ্য হাদিস সংকলন পড়ুন","Learn Islam":"ইসলাম শিখুন","Salah, wudu & essentials":"নামাজ, অজু ও প্রয়োজনীয় বিষয়","Hajj & Umrah":"হজ ও ওমরাহ","Step-by-step guidance":"ধাপে ধাপে নির্দেশনা","Hijri calendar":"হিজরি ক্যালেন্ডার","Dates & Islamic occasions":"তারিখ ও ইসলামি উপলক্ষ","Fasting tracker":"রোজার হিসাব","Ramadan & voluntary fasts":"রমজান ও নফল রোজা","Settings":"সেটিংস","Make SAJWA feel like yours":"SAJWA-কে নিজের মতো সাজিয়ে নিন","YOUR PERSONAL SPACE":"আপনার নিজস্ব জায়গা","A calmer way to worship.":"আরও প্রশান্তিতে ইবাদতের অভিজ্ঞতা।","Fine-tune the look, feel and little details of your daily experience.":"আপনার প্রতিদিনের অভিজ্ঞতার রং, অনুভূতি ও ছোটখাটো বিষয় নিজের মতো ঠিক করুন।","Appearance":"দেখতে কেমন হবে","Choose a colour world for SAJWA":"SAJWA-এর পছন্দের রং বেছে নিন","Emerald":"এমেরাল্ড","Classic calm":"চিরচেনা প্রশান্তি","Ocean":"ওশান","Cool & clear":"স্নিগ্ধ ও স্বচ্ছ","Midnight":"মিডনাইট","Deep focus":"গভীর মনোযোগ","Royal":"রয়্যাল","Quiet luxury":"নীরব আভিজাত্য","Rose":"রোজ","Warm & gentle":"কোমল ও উষ্ণ","Sand":"স্যান্ড","Soft neutral":"মৃদু প্রাকৃতিক রং","Dark appearance":"ডার্ক মোড","Use a darker version of your selected theme":"নির্বাচিত থিমের গাঢ় রূপ ব্যবহার করুন","Sound & touch":"শব্দ ও স্পর্শ","Make every interaction feel more alive":"প্রতিটি স্পর্শে যোগ হোক সুন্দর অনুভূতি","Interface sound effects":"ইন্টারফেসের সাউন্ড ইফেক্ট","Gentle sounds for taps and actions":"ট্যাপ ও কাজের জন্য কোমল শব্দ","Sound character":"শব্দের ধরন","Choose the style of interaction sound":"ইন্টারঅ্যাকশনের শব্দ বেছে নিন","Crystal chime":"ক্রিস্টাল ঝংকার","Soft tap":"নরম ট্যাপ","Water drop":"পানির ফোঁটা","Warm pluck":"মৃদু তারের সুর","Preview":"শুনে দেখুন","Sound volume":"শব্দের মাত্রা","Adjust interface sound level":"ইন্টারফেসের শব্দের মাত্রা ঠিক করুন","Haptic feedback":"ভাইব্রেশন","Short vibration on supported devices":"সমর্থিত ডিভাইসে হালকা কম্পন","Reading & experience":"পড়া ও ব্যবহারের অভিজ্ঞতা","Keep the interface comfortable":"ইন্টারফেসকে আরামদায়ক রাখুন","Reduce motion":"অ্যানিমেশন কমিয়ে দিন","Use fewer transitions and animations":"কম ট্রানজিশন ও অ্যানিমেশন ব্যবহার করুন","Daily reflection on home":"হোমে দৈনিক ভাবনা","Show the daily verse or reflection card":"দৈনিক আয়াত বা ভাবনার কার্ড দেখান","Language & privacy":"ভাষা ও গোপনীয়তা","Your choices stay on this device":"আপনার পছন্দ এই ডিভাইসেই সংরক্ষিত থাকে","App language":"অ্যাপের ভাষা","Change all supported interface labels":"সমর্থিত সব ইন্টারফেসের ভাষা পরিবর্তন করুন","Your worship, your privacy.":"আপনার ইবাদত, আপনার গোপনীয়তা।","App care":"অ্যাপ সহায়তা","Useful tools when something does not look right":"কোনো সমস্যা হলে প্রয়োজনীয় টুল","Run app diagnostics":"অ্যাপ পরীক্ষা করুন","Check the app and Android connection":"অ্যাপ ও Android সংযোগ পরীক্ষা করুন","Made with care":"যত্ন নিয়ে তৈরি","Language, theme & reminders":"ভাষা, থিম ও রিমাইন্ডার","No matching feature. Try another search.":"কোনো ফিচার পাওয়া যায়নি। অন্যভাবে খুঁজুন।","A VERSE TO REFLECT ON":"ভাবনার জন্য একটি আয়াত","Back":"ফিরে যান","Read, reflect and listen":"পড়ুন, ভাবুন ও শুনুন","Search surah...":"সূরা খুঁজুন...","Loading 114 surahs…":"১১৪টি সূরা লোড হচ্ছে…","Select a Surah":"একটি সূরা নির্বাচন করুন","The Noble Quran":"পবিত্র কুরআন","বাংলা অর্থ":"বাংলা অর্থ","English meaning":"ইংরেজি অর্থ","English pronunciation":"ইংরেজি উচ্চারণ","বাংলা উচ্চারণ":"বাংলা উচ্চারণ","Previous":"আগেরটি","Next":"পরেরটি","Hadith Library":"হাদিস লাইব্রেরি","Explore the Prophetic tradition":"নবীজির সুন্নাহ সম্পর্কে জানুন","THE SIX MAJOR COLLECTIONS":"প্রসিদ্ধ ছয়টি হাদিস সংকলন","Knowledge with its source.":"সূত্রসহ জ্ঞান অর্জন করুন।","Choose a collection to browse. Every narration must retain its collection, book, hadith number and grading where supplied.":"পড়ার জন্য একটি সংকলন বেছে নিন। প্রতিটি বর্ণনার সংকলন, অধ্যায়, হাদিস নম্বর ও প্রযোজ্য মান যাচাই করুন।","Dua & Azkar":"দোয়া ও আজকার","Qur'anic supplications with verse references":"আয়াতের সূত্রসহ কুরআনি দোয়া","SOURCE-REFERENCED COLLECTION":"সূত্রসহ সংকলন","Supplications from the Quran":"কুরআনের দোয়া","Arabic text and translations are labelled with their Quran verse references. Tap the counter as you recite.":"আরবি পাঠ ও অনুবাদের সঙ্গে আয়াতের সূত্র দেওয়া আছে। পড়ার সময় কাউন্টার চাপুন।","Your daily salah schedule":"আপনার দৈনিক নামাজের সময়সূচি","Use your location to calculate today's prayer times. Exact alarm access and notifications may require Android permissions.":"আজকের নামাজের সময় জানতে অবস্থান ব্যবহার করুন। অ্যালার্ম ও নোটিফিকেশনের জন্য Android অনুমতি লাগতে পারে।","Update prayer times":"নামাজের সময় আপডেট করুন","Enable SAJWA Adhan at prayer times":"নামাজের সময়ে SAJWA আজান চালু করুন","Test Adhan":"আজান পরীক্ষা করুন","Stop":"বন্ধ করুন","Open prayer tracker":"নামাজ ট্র্যাকার খুলুন","Prayer settings":"নামাজের সেটিংস","Qibla Compass":"কিবলা কম্পাস","A precision-inspired brass navigation instrument":"নির্ভুল দিকনির্দেশনার কম্পাস","Tasbeeh":"তাসবিহ","Personal dhikr counter and daily target":"ব্যক্তিগত জিকির কাউন্টার ও দৈনিক লক্ষ্য","Hijri Calendar":"হিজরি ক্যালেন্ডার","Islamic date and worship planner":"ইসলামি তারিখ ও ইবাদতের পরিকল্পনা","TODAY · LOCAL DEVICE DATE":"আজ · ডিভাইসের স্থানীয় তারিখ","Fasting Tracker":"রোজার হিসাব","Personalise your Sajwa":"SAJWA নিজের মতো সাজান","Appearance & language":"চেহারা ও ভাষা","Language":"ভাষা","Theme":"থিম","Data & privacy":"তথ্য ও গোপনীয়তা","Designed for mindful worship. Content references and local prayer authorities should always be checked.":"মনোযোগী ইবাদতের জন্য তৈরি। তথ্যের সূত্র ও স্থানীয় নামাজের সময় যাচাই করে নিন।","Home":"হোম","Quran":"কুরআন","Hadith":"হাদিস","Search":"খুঁজুন","Prayer calculations use your device location. Confirm local mosque timings where needed.":"আপনার অবস্থান অনুযায়ী নামাজের সময় গণনা হয়। প্রয়োজনে স্থানীয় মসজিদের সময় মিলিয়ে নিন।","Requesting location…":"অবস্থান নেওয়া হচ্ছে…","Finding your location and activating the sensor…":"অবস্থান খোঁজা হচ্ছে এবং কম্পাস চালু হচ্ছে…","Compass paused. Tap Start compass to resume.":"কম্পাস বন্ধ আছে। আবার চালু করতে Start চাপুন।","Start compass":"কম্পাস চালু করুন","Stop audio":"অডিও বন্ধ করুন","Play Surah audio":"সূরা তিলাওয়াত চালান","Save reading position":"পড়ার জায়গা সংরক্ষণ করুন","I completed a fast today":"আজ আমি রোজা রেখেছি","TODAY'S PRAYERS":"আজকের নামাজ","Qada tracker":"কাজা নামাজের হিসাব","Privacy":"গোপনীয়তা","Wudu checklist":"অজুর তালিকা","Salah essentials":"নামাজের প্রয়োজনীয় বিষয়","Hajj & Umrah Guide":"হজ ও ওমরাহ নির্দেশিকা","Appearance & language":"চেহারা ও ভাষা","Choose English, বাংলা or العربية from the header.":"উপরের মেনু থেকে English, বাংলা অথবা العربية বেছে নিন।","Use the moon/sun button to switch light and dark appearance.":"চাঁদ/সূর্য বোতাম দিয়ে লাইট ও ডার্ক থিম বদলান।","Daily worship":"দৈনন্দিন ইবাদত","Your spiritual space":"আপনার ইবাদতের জগৎ","Open fasting tracker":"রোজার হিসাব খুলুন","Set your location for accurate local times":"সঠিক স্থানীয় সময়ের জন্য অবস্থান নির্ধারণ করুন","Fajr":"ফজর","Sunrise":"সূর্যোদয়","Dhuhr":"যোহর","Asr":"আসর","Maghrib":"মাগরিব","Isha":"ইশা","Location":"অবস্থান","Method":"পদ্ধতি","Confirm with local authorities.":"স্থানীয় কর্তৃপক্ষের সঙ্গে নিশ্চিত করুন।","Daily target":"দৈনিক লক্ষ্য","Reset count":"কাউন্টার রিসেট করুন","KEEP GOING":"চালিয়ে যান","TAP TO COUNT":"গণনা করতে চাপুন","TOTAL REMEMBRANCE":"মোট জিকির","SESSION ACTIVE":"সেশন চালু","Recited":"পড়া হয়েছে","Close":"বন্ধ","All":"সব","Offline copy":"অফলাইন কপি","Loading verses…":"আয়াত লোড হচ্ছে…","Choose a surah to begin reading.":"পড়া শুরু করতে একটি সূরা বেছে নিন।","Could not load Quran index. Please check your internet connection and try again.":"কুরআনের সূচি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।","This Surah is not cached yet. Connect to the internet once to read and save it for offline access.":"এই সূরাটি অফলাইনে সংরক্ষিত নেই। একবার ইন্টারনেটে যুক্ত হয়ে পড়ুন ও সংরক্ষণ করুন।","Start":"শুরু করুন","Save":"সংরক্ষণ করুন","Cancel":"বাতিল","Close":"বন্ধ করুন","Language and appearance are saved on this device.":"ভাষা ও থিম এই ডিভাইসে সংরক্ষিত থাকে।","Choose English, বাংলা or العربية from the header.":"হেডার থেকে English, বাংলা অথবা العربية নির্বাচন করুন।","This tracker is a personal record. It does not determine whether a fast is valid or replace guidance from a qualified scholar.":"এটি ব্যক্তিগত হিসাব রাখার ব্যবস্থা; রোজা শুদ্ধ হওয়ার ফতোয়া বা যোগ্য আলেমের পরামর্শের বিকল্প নয়।",
-"Update prayer times":"নামাজের সময় আপডেট করুন","Enable exact prayer alarms":"নামাজের নির্দিষ্ট অ্যালার্ম চালু করুন","Exact prayer alarm access is enabled.":"নামাজের নির্দিষ্ট অ্যালার্মের অনুমতি চালু আছে।","Enable Alarms & reminders for SAJWA in Android settings, then return and tap this button again.":"Android সেটিংসে SAJWA-এর অ্যালার্ম ও রিমাইন্ডার অনুমতি দিন, তারপর ফিরে এসে আবার বোতামটি চাপুন।","Location is turned off. Enable Location/GPS in Android settings and try again.":"লোকেশন বন্ধ আছে। Android সেটিংস থেকে Location/GPS চালু করে আবার চেষ্টা করুন।","Compass accuracy is low. Move away from magnets and slowly rotate the phone in a figure-eight.":"কম্পাসের নির্ভুলতা কম। চুম্বক/ধাতব বস্তু থেকে দূরে গিয়ে ফোনটি ধীরে আটের মতো ঘোরান।"
-},
+"Update prayer times":"নামাজের সময় আপডেট করুন","Enable exact prayer alarms":"নামাজের নির্দিষ্ট অ্যালার্ম চালু করুন","Exact prayer alarm access is enabled.":"নামাজের নির্দিষ্ট অ্যালার্মের অনুমতি চালু আছে।","Enable Alarms & reminders for SAJWA in Android settings, then return and tap this button again.":"Android সেটিংসে SAJWA-এর অ্যালার্ম ও রিমাইন্ডার অনুমতি দিন, তারপর ফিরে এসে আবার বোতামটি চাপুন।","Location is turned off. Enable Location/GPS in Android settings and try again.":"লোকেশন বন্ধ আছে। Android সেটিংস থেকে Location/GPS চালু করে আবার চেষ্টা করুন।","Compass accuracy is low. Move away from magnets and slowly rotate the phone in a figure-eight.":"কম্পাসের নির্ভুলতা কম। চুম্বক/ধাতব বস্তু থেকে দূরে গিয়ে ফোনটি ধীরে আটের মতো ঘোরান।",
+"Back":"ফিরে যান","Al-Quran":"আল-কুরআন","Read, reflect and listen":"পড়ুন, চিন্তা করুন ও শুনুন","Search surah...":"সূরা খুঁজুন...","Select a Surah":"একটি সূরা নির্বাচন করুন","The Noble Quran":"পবিত্র কুরআন","Surah view":"সূরা ভিউ","Mushaf pages":"মুসহাফ পৃষ্ঠা","← Previous":"← আগের","Next →":"পরবর্তী →","Hadith Library":"হাদিস সংকলন","Explore the Prophetic tradition":"নবীজির সুন্নাহ সম্পর্কে জানুন","THE SIX MAJOR COLLECTIONS":"প্রধান ছয়টি হাদিস সংকলন","Knowledge with its source.":"বিশ্বস্ত সূত্র থেকে জ্ঞান অর্জন","Choose a collection to browse. Every narration must retain its collection, book, hadith number and grading where supplied.":"পড়ার জন্য একটি সংকলন বেছে নিন। প্রতিটি বর্ণনার সঙ্গে সংকলন, বই, হাদিস নম্বর ও প্রযোজ্য মান উল্লেখ থাকবে।","Tasbeeh":"তাসবিহ","Personal dhikr counter and daily target":"ব্যক্তিগত জিকির গণনা ও দৈনিক লক্ষ্য","SAJWA · DIGITAL TASBEEH":"SAJWA · ডিজিটাল তাসবিহ","SESSION ACTIVE":"সেশন চালু","TOTAL REMEMBRANCE":"মোট জিকির","KEEP GOING":"চালিয়ে যান","Daily target: 100":"দৈনিক লক্ষ্য: ১০০","Write your own dhikr":"নিজের জিকির লিখুন","Custom dhikr…":"নিজের জিকির…","Qibla Compass":"কিবলা কম্পাস","A precision-inspired brass navigation instrument":"নির্ভুল দিকনির্দেশনার কম্পাস","Home":"হোম","Quran":"কুরআন","Hadith":"হাদিস","Qibla":"কিবলা","Prayer":"নামাজ","Sahih al-Bukhari":"সহিহ আল-বুখারি","Sahih Muslim":"সহিহ মুসলিম","Sunan Abu Dawud":"সুনানে আবু দাউদ","Jami at-Tirmidhi":"জামে আত-তিরমিজি","Sunan an-Nasai":"সুনানে আন-নাসাঈ","Sunan Ibn Majah":"সুনানে ইবনে মাজাহ"
+},"Book Library":"বইয়ের লাইব্রেরি","Different Islamic Books and Quran PDFs":"বিভিন্ন ইসলামিক বই ও কুরআন","Arabic Mushaf · Book":"আরবি মুসহাফ · বই","Read the complete Quran in page format":"সম্পূর্ণ কুরআন বইয়ের পাতার মতো পড়ুন","Read Book":"বই পড়ুন","Book Reader":"বুক রিডার","THE HOLY QURAN  ·  MUSHAF":"পবিত্র আল-কুরআন  ·  মুসহাফ","One page":"এক পৃষ্ঠা","Two pages":"দুই পৃষ্ঠা","Previous":"আগের পৃষ্ঠা","Next":"পরের পৃষ্ঠা","Zoom reset":"জুম রিসেট","Dark reading":"ডার্ক রিডিং","Light page":"হালকা পৃষ্ঠা","Saved pages":"সংরক্ষিত পৃষ্ঠা","Bookmarks":"বুকমার্ক","No saved pages yet. Tap the star while reading to save a page.":"এখনো কোনো পৃষ্ঠা সংরক্ষণ করা হয়নি। পড়ার সময় তারকা চিহ্ন চাপুন।","OK":"ঠিক আছে",
 ar:{
 "FIND PEACE IN FAITH":"السكينة في الإيمان","A MOMENT OF STILLNESS":"لحظة من السكينة","Let your heart find its way back.":"دع قلبك يجد طريقه إلى السكينة.","A thoughtful space for Quran, prayer and remembrance — made for your everyday journey.":"مساحة للقرآن والصلاة والذكر ترافق رحلتك اليومية.","Read the Quran":"اقرأ القرآن","Prayer times":"مواقيت الصلاة","Set your location for accurate local times":"حدد موقعك لمعرفة المواقيت المحلية بدقة","Use location":"استخدم الموقع","Refresh location":"تحديث الموقع","Your spiritual space":"مساحتك الإيمانية","A little every day makes a difference":"القليل كل يوم يصنع فرقاً","Search Quran, Qibla, duas, tracker…":"ابحث عن القرآن أو القبلة أو الأدعية…","All features":"كل الميزات","Daily worship":"العبادات اليومية","Learn & explore":"تعلّم واستكشف","Tools":"الأدوات","YOUR DAILY ROUTINE":"روتينك اليومي","GROW YOUR KNOWLEDGE":"زد معرفتك","PLAN & PERSONALISE":"خطط وخصص","Al-Quran":"القرآن الكريم","Read, listen & understand":"اقرأ واستمع وافهم","Prayer & Adhan":"الصلاة والأذان","Times, alerts & recitation":"المواقيت والتنبيهات والتلاوة","Qibla compass":"بوصلة القبلة","Find the Kaaba direction":"اعرف اتجاه الكعبة","Dua & Azkar":"الأدعية والأذكار","Daily duas & remembrance":"أدعية وأذكار يومية","Digital Tasbeeh":"المسبحة الرقمية","Count your daily dhikr":"احسب أذكارك اليومية","Prayer tracker":"متابعة الصلاة","Track salah & qada":"تابع الصلاة والقضاء","Hadith library":"مكتبة الحديث","Explore trusted collections":"تصفح المصادر الموثوقة","Learn Islam":"تعلّم الإسلام","Salah, wudu & essentials":"الصلاة والوضوء والأساسيات","Hajj & Umrah":"الحج والعمرة","Step-by-step guidance":"إرشادات خطوة بخطوة","Hijri calendar":"التقويم الهجري","Dates & Islamic occasions":"التواريخ والمناسبات الإسلامية","Fasting tracker":"متابعة الصيام","Ramadan & voluntary fasts":"رمضان وصيام التطوع","Settings":"الإعدادات","Language, theme & reminders":"اللغة والمظهر والتذكيرات","No matching feature. Try another search.":"لا توجد نتائج مطابقة. جرّب البحث مرة أخرى.","A VERSE TO REFLECT ON":"آية للتدبر","Back":"رجوع","Read, reflect and listen":"اقرأ وتدبر واستمع","Search surah...":"ابحث عن سورة...","Loading 114 surahs…":"جارٍ تحميل ١١٤ سورة…","Select a Surah":"اختر سورة","The Noble Quran":"القرآن الكريم","বাংলা অর্থ":"المعنى البنغالي","English meaning":"المعنى الإنجليزي","English pronunciation":"النطق الإنجليزي","বাংলা উচ্চারণ":"النطق البنغالي","Previous":"السابق","Next":"التالي","Hadith Library":"مكتبة الحديث","Explore the Prophetic tradition":"تعرّف على السنة النبوية","THE SIX MAJOR COLLECTIONS":"المجموعات الست الكبرى","Knowledge with its source.":"العلم مع مصدره.","Choose a collection to browse. Every narration must retain its collection, book, hadith number and grading where supplied.":"اختر مجموعة للتصفح. تحقق من المصدر والكتاب ورقم الحديث ودرجته عند توفرها.","Qur'anic supplications with verse references":"أدعية قرآنية مع مراجع الآيات","SOURCE-REFERENCED COLLECTION":"مجموعة موثقة المصادر","Supplications from the Quran":"أدعية من القرآن","Arabic text and translations are labelled with their Quran verse references. Tap the counter as you recite.":"النص العربي والترجمات مرفقة بمراجع الآيات. اضغط العداد أثناء الذكر.","Your daily salah schedule":"جدول صلواتك اليومي","Use your location to calculate today's prayer times. Exact alarm access and notifications may require Android permissions.":"استخدم موقعك لحساب مواقيت الصلاة. قد تتطلب التنبيهات أذونات أندرويد.","Update prayer times":"تحديث مواقيت الصلاة","Enable SAJWA Adhan at prayer times":"تفعيل أذان SAJWA عند الصلاة","Test Adhan":"اختبار الأذان","Stop":"إيقاف","Open prayer tracker":"فتح متابعة الصلاة","Prayer settings":"إعدادات الصلاة","Qibla Compass":"بوصلة القبلة","A precision-inspired brass navigation instrument":"أداة دقيقة لتحديد الاتجاه","Tasbeeh":"المسبحة","Personal dhikr counter and daily target":"عداد الأذكار والهدف اليومي","Hijri Calendar":"التقويم الهجري","Islamic date and worship planner":"التاريخ الإسلامي ومخطط العبادة","TODAY · LOCAL DEVICE DATE":"اليوم · التاريخ المحلي للجهاز","Fasting Tracker":"متابعة الصيام","Personalise your Sajwa":"خصص سجوى","Appearance & language":"المظهر واللغة","Language":"اللغة","Theme":"المظهر","Data & privacy":"البيانات والخصوصية","Designed for mindful worship. Content references and local prayer authorities should always be checked.":"صُمم للعبادة بخشوع. يرجى التحقق من المصادر ومواقيت الجهات المحلية.","Home":"الرئيسية","Quran":"القرآن","Hadith":"الحديث","Prayer calculations use your device location. Confirm local mosque timings where needed.":"تُحسب المواقيت حسب موقع جهازك. تحقق من توقيت المسجد المحلي عند الحاجة.","Requesting location…":"جارٍ تحديد الموقع…","Finding your location and activating the sensor…":"جارٍ تحديد موقعك وتشغيل المستشعر…","Compass paused. Tap Start compass to resume.":"البوصلة متوقفة. اضغط تشغيل للمتابعة.","Start compass":"تشغيل البوصلة","Stop audio":"إيقاف الصوت","Play Surah audio":"تشغيل تلاوة السورة","Save reading position":"حفظ موضع القراءة","I completed a fast today":"أتممت صيام اليوم","TODAY'S PRAYERS":"صلوات اليوم","Qada tracker":"متابعة قضاء الصلاة","Privacy":"الخصوصية","Wudu checklist":"قائمة الوضوء","Salah essentials":"أساسيات الصلاة","Hajj & Umrah Guide":"دليل الحج والعمرة","Choose English, বাংলা or العربية from the header.":"اختر English أو বাংলা أو العربية من القائمة أعلاه.","Use the moon/sun button to switch light and dark appearance.":"استخدم زر القمر أو الشمس لتغيير المظهر الفاتح والداكن.","Fajr":"الفجر","Sunrise":"الشروق","Dhuhr":"الظهر","Asr":"العصر","Maghrib":"المغرب","Isha":"العشاء","Daily target":"الهدف اليومي","Reset count":"إعادة العداد","KEEP GOING":"واصل","TAP TO COUNT":"اضغط للعد","TOTAL REMEMBRANCE":"إجمالي الذكر","SESSION ACTIVE":"الجلسة نشطة","Recited":"تم الذكر","Offline copy":"نسخة دون اتصال","Loading verses…":"جارٍ تحميل الآيات…","Choose a surah to begin reading.":"اختر سورة لبدء القراءة.","Save":"حفظ","Cancel":"إلغاء","Close":"إغلاق","Language and appearance are saved on this device.":"يتم حفظ اللغة والمظهر على هذا الجهاز.","This tracker is a personal record. It does not determine whether a fast is valid or replace guidance from a qualified scholar.":"هذه أداة لتسجيل الصيام الشخصي وليست حكماً شرعياً أو بديلاً عن توجيه عالم مؤهل.",
 "Update prayer times":"تحديث أوقات الصلاة","Enable exact prayer alarms":"تفعيل تنبيهات الصلاة الدقيقة","Exact prayer alarm access is enabled.":"تم تفعيل إذن تنبيهات الصلاة الدقيقة.","Enable Alarms & reminders for SAJWA in Android settings, then return and tap this button again.":"فعّل إذن المنبهات والتذكيرات لتطبيق SAJWA من إعدادات أندرويد، ثم عد واضغط الزر مرة أخرى.","Location is turned off. Enable Location/GPS in Android settings and try again.":"خدمات الموقع متوقفة. فعّل الموقع أو GPS من إعدادات أندرويد ثم حاول مرة أخرى.","Compass accuracy is low. Move away from magnets and slowly rotate the phone in a figure-eight.":"دقة البوصلة منخفضة. ابتعد عن المغناطيس والمعادن وحرّك الهاتف ببطء على شكل رقم ثمانية."
-}};
-const sajwaOriginalText=new WeakMap(),sajwaOriginalAttrs=new WeakMap();
-function sajwaTranslateNode(node,lang){if(!node||node.nodeType!==3)return;let state=sajwaOriginalText.get(node);const current=node.nodeValue??'';if(!state){state={source:current,output:null};sajwaOriginalText.set(node,state)}else if(current!==state.output){state.source=current}const original=state.source,clean=original.trim();if(!clean){state.output=original;return}const dict=sajwaTranslations[lang]||{};let result=dict[clean];if(!result){result=clean;const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);for(const key of keys){if(result.includes(key))result=result.split(key).join(dict[key])}}const lead=original.match(/^\s*/)?.[0]||'',trail=original.match(/\s*$/)?.[0]||'',next=lead+result+trail;if(current!==next)node.nodeValue=next;state.output=next}
-function sajwaTranslateTree(root=document.body,lang=localStorage.getItem('sajwa-lang')||'en'){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(node.parentElement?.closest('script,style,.ayah-ar,.ayah-tr,.dua-ar,.dua-tr,.pronunciation,.daily-arabic,.daily-meaning,.tasbeeh-dhikr'))continue;if(!node.parentElement?.closest('.learn-content'))sajwaTranslateNode(node,lang)}root.querySelectorAll?.('input[placeholder],input[aria-label],button[aria-label],select[aria-label],img[alt],title').forEach(el=>{for(const attr of ['placeholder','aria-label','alt','title'])if(el.hasAttribute(attr)){let saved=sajwaOriginalAttrs.get(el);if(!saved){saved={};sajwaOriginalAttrs.set(el,saved)}if(saved[attr]===undefined)saved[attr]=el.getAttribute(attr);const raw=saved[attr];el.setAttribute(attr,(sajwaTranslations[lang]||{})[raw]||raw)}})}
+},"Book Library":"مكتبة الكتب","Different Islamic Books and Quran PDFs":"كتب إسلامية متنوعة ونسخ القرآن","Arabic Mushaf · Book":"المصحف العربي · كتاب","Read the complete Quran in page format":"اقرأ القرآن كاملاً على هيئة صفحات","Read Book":"اقرأ الكتاب","Book Reader":"قارئ الكتب","THE HOLY QURAN  ·  MUSHAF":"القرآن الكريم  ·  المصحف","One page":"صفحة واحدة","Two pages":"صفحتان","Previous":"السابق","Next":"التالي","Zoom reset":"إعادة التكبير","Dark reading":"قراءة داكنة","Light page":"صفحة فاتحة","Saved pages":"الصفحات المحفوظة","Bookmarks":"الإشارات المرجعية","No saved pages yet. Tap the star while reading to save a page.":"لا توجد صفحات محفوظة بعد. اضغط النجمة أثناء القراءة لحفظ صفحة.","OK":"حسناً"};
+// Register Quran hub and Book Library labels in the actual language dictionaries.
+Object.assign(sajwaTranslations.bn,{
+ "Read Quran":"কুরআন পড়ুন","Choose how you would like to read":"কীভাবে পড়তে চান তা বেছে নিন",
+ "Online Read":"অনলাইনে পড়ুন","Current Quran Reading System":"বর্তমান কুরআন পড়ার ব্যবস্থা",
+ "Book Library":"বইয়ের সংগ্রহ","Different Islamic Books and Quran PDFs":"বিভিন্ন ইসলামি বই ও কুরআনের PDF",
+ "Existing features":"আগের সুবিধাসমূহ","New section":"নতুন বিভাগ",
+ "Islamic books and Quran editions":"ইসলামি বই ও কুরআনের সংস্করণ","The Holy Quran":"পবিত্র কুরআন",
+ "Arabic Mushaf · Book":"আরবি মুসহাফ · বই","Read the complete Quran in page format":"সম্পূর্ণ কুরআন পৃষ্ঠা আকারে পড়ুন",
+ "Read Book":"বই পড়ুন"
+});
+Object.assign(sajwaTranslations.ar,{
+ "Read Quran":"اقرأ القرآن","Choose how you would like to read":"اختر طريقة القراءة",
+ "Online Read":"القراءة عبر الإنترنت","Current Quran Reading System":"نظام قراءة القرآن الحالي",
+ "Book Library":"مكتبة الكتب","Different Islamic Books and Quran PDFs":"كتب إسلامية متنوعة وملفات القرآن PDF",
+ "Existing features":"الميزات الحالية","New section":"قسم جديد",
+ "Islamic books and Quran editions":"كتب إسلامية وطبعات القرآن","The Holy Quran":"القرآن الكريم",
+ "Arabic Mushaf · Book":"المصحف العربي · كتاب","Read the complete Quran in page format":"اقرأ القرآن كاملاً على هيئة صفحات",
+ "Read Book":"اقرأ الكتاب"
+});
+const sajwaOriginalText=new WeakMap(),sajwaAppliedText=new WeakMap(),sajwaOriginalAttrs=new WeakMap();
+const sajwaReverseTranslations={bn:{},ar:{}};
+for(const [language,dictionary] of Object.entries(sajwaTranslations)){for(const [source,translated] of Object.entries(dictionary)){if(translated&&sajwaReverseTranslations[language]&&!sajwaReverseTranslations[language][translated])sajwaReverseTranslations[language][translated]=source}}
+function sajwaReplacePhrases(value,dictionary){let out=String(value??'');const keys=Object.keys(dictionary).sort((a,b)=>b.length-a.length);for(const key of keys){if(!key)continue;const escaped=key.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&');const re=new RegExp('(^|[^\\p{L}\\p{N}_])('+escaped+')(?=$|[^\\p{L}\\p{N}_])','gu');out=out.replace(re,(match,prefix)=>prefix+dictionary[key]);}return out}
+function sajwaCanonicalText(value){let out=String(value??'');for(const language of ['bn','ar'])out=sajwaReplacePhrases(out,sajwaReverseTranslations[language]);return out}
+function sajwaTranslateValue(value,lang){const canonical=sajwaCanonicalText(value),dict=sajwaTranslations[lang]||{};return sajwaReplacePhrases(canonical,dict)}
+function sajwaTranslateNode(node,lang){
+ if(!node||node.nodeType!==3||node.parentElement?.closest('#qiblaView'))return;
+ const current=node.nodeValue??'',applied=sajwaAppliedText.get(node);
+ let original=sajwaOriginalText.get(node);
+ if(original===undefined||(applied!==undefined&&current!==applied)){original=sajwaCanonicalText(current);sajwaOriginalText.set(node,original)}
+ const clean=original.trim();if(!clean)return;
+ const lead=original.match(/^\\s*/)?.[0]||'',trail=original.match(/\\s*$/)?.[0]||'';
+ const next=lead+sajwaTranslateValue(clean,lang)+trail;
+ if(current!==next)node.nodeValue=next;
+ sajwaAppliedText.set(node,next);
+}
+function sajwaTranslateTree(root=document.body,lang=localStorage.getItem('sajwa-lang')||'en'){
+ if(!root||root.closest?.('#qiblaView'))return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+ while((node=walker.nextNode())){
+  if(node.parentElement?.closest('script,style,select,option,#qiblaView,.ayah-ar,.ayah-tr,.dua-ar,.dua-tr,.pronunciation,.daily-arabic,.daily-meaning,.tasbeeh-dhikr'))continue;
+  if(!node.parentElement?.closest('.learn-content'))sajwaTranslateNode(node,lang);
+ }
+ root.querySelectorAll?.('input[placeholder],input[aria-label],button[aria-label],select[aria-label],img[alt],title').forEach(el=>{
+  if(el.closest('#qiblaView'))return;
+  for(const attr of ['placeholder','aria-label','alt','title'])if(el.hasAttribute(attr)){
+   let saved=sajwaOriginalAttrs.get(el);if(!saved){saved={};sajwaOriginalAttrs.set(el,saved)}
+   const current=el.getAttribute(attr);
+   if(saved[attr]===undefined)saved[attr]=sajwaCanonicalText(current);
+   else if(current!==saved[attr]&&current!==sajwaTranslateValue(saved[attr],lang))saved[attr]=sajwaCanonicalText(current);
+   el.setAttribute(attr,sajwaTranslateValue(saved[attr],lang));
+  }
+ });
+}
 let sajwaObserver=null;
-function sajwaEnableTranslation(){if(sajwaObserver)sajwaObserver.disconnect();sajwaTranslateTree(document.body);sajwaObserver=new MutationObserver(records=>{const lang=localStorage.getItem('sajwa-lang')||'en';for(const record of records){if(record.type==='characterData')sajwaTranslateNode(record.target,lang);record.addedNodes?.forEach(n=>{if(n.nodeType===3)sajwaTranslateNode(n,lang);else if(n.nodeType===1)sajwaTranslateTree(n,lang)})}});sajwaObserver.observe(document.body,{subtree:true,childList:true,characterData:true})}
+function sajwaApplyQuranQiblaLabels(lang=localStorage.getItem('sajwa-lang')||'en'){const back=document.querySelector('#qiblaView .viewtop .back');const backLabel=lang==='bn'?'← ফিরে যান':lang==='ar'?'← رجوع':'← Back';if(back&&back.textContent!==backLabel)back.textContent=backLabel;const notice=document.querySelector('#quranView .notice');if(notice){const noticeText=lang==='bn'?'কুরআনের আরবি পাঠ ও অনুবাদ AlQuran Cloud থেকে নেওয়া হয়। নির্বাচিত অনুবাদের পাশাপাশি আরবি পাঠ দেখানো হয়। বর্তমানে ব্যবহারের জন্য ইন্টারনেট সংযোগ প্রয়োজন; অফলাইনে কুরআন ডাউনলোডের সুবিধা পরবর্তী সংস্করণে যুক্ত হবে।':lang==='ar'?'يتم جلب نص القرآن وترجماته من AlQuran Cloud. يُعرض النص العربي بجانب الترجمة المحددة. يتطلب الاستخدام حالياً اتصالاً بالإنترنت؛ وستتوفر إمكانية تنزيل القرآن للاستخدام دون اتصال في إصدار لاحق.':'Quran text and translations are retrieved from AlQuran Cloud. Arabic is shown alongside the selected translation. An internet connection is currently required; offline Quran downloads are a later milestone.';if(notice.textContent!==noticeText)notice.textContent=noticeText;}}
+function sajwaEnableTranslation(){
+ if(sajwaObserver)sajwaObserver.disconnect();
+ const lang=localStorage.getItem('sajwa-lang')||'en';
+ sajwaTranslateTree(document.body,lang);
+ sajwaApplyQuranQiblaLabels(lang);
+ sajwaObserver=new MutationObserver(records=>{
+  const currentLang=localStorage.getItem('sajwa-lang')||'en';
+  let refreshSpecialLabels=false;
+  for(const record of records){
+   const target=record.target?.nodeType===1?record.target:record.target?.parentElement;
+   if(target?.closest?.('#qiblaView,#quranView'))refreshSpecialLabels=true;
+   record.addedNodes?.forEach(n=>{
+    if(n.nodeType===3){
+     sajwaTranslateNode(n,currentLang);
+     if(n.parentElement?.closest?.('#qiblaView,#quranView'))refreshSpecialLabels=true;
+    }else if(n.nodeType===1){
+     if(n.matches?.('#qiblaView,#quranView')||n.closest?.('#qiblaView,#quranView')||n.querySelector?.('#qiblaView,#quranView'))refreshSpecialLabels=true;
+     if(!n.closest?.('#sajwaLanguageRestartPrompt'))sajwaTranslateTree(n,currentLang);
+    }
+   });
+  }
+  // Updating the Qibla/Quran labels mutates child nodes. Only do this when
+  // those views actually changed; unrelated overlays must not retrigger it.
+  if(refreshSpecialLabels)sajwaApplyQuranQiblaLabels(currentLang);
+ });
+ sajwaObserver.observe(document.body,{subtree:true,childList:true});
+}
 function dismissIntro(){const el=document.getElementById('appIntro');if(el)el.classList.add('dismissed');try{sessionStorage.setItem('sajwa-intro-seen','1')}catch(e){}}
 function playIntro(){const el=document.getElementById('appIntro');if(!el)return;try{if(sessionStorage.getItem('sajwa-intro-seen')==='1'){el.classList.add('dismissed');return}}catch(e){}setTimeout(dismissIntro,2000)}
 
 const words={en:{welcome:"Let your heart find its way back.",intro:"A thoughtful space for Quran, prayer and remembrance — made for your everyday journey."},bn:{welcome:"হৃদয় ফিরে আসুক প্রশান্তির পথে।",intro:"কুরআন, নামাজ ও আল্লাহর স্মরণের জন্য আপনার প্রতিদিনের সঙ্গী।"},ar:{welcome:"دع قلبك يجد طريقه إلى السكينة.",intro:"مساحة للتلاوة والصلاة والذكر في رحلتك اليومية."}};
 let dailyReflectionsReady=false;
-function translateTasbeehControls(lang){const select=$('dhikrPreset');document.querySelectorAll('.tasbeeh-tap-hint').forEach(el=>{const en=el.querySelector('.tap-en'),bn=el.querySelector('.tap-bn');if(en)en.hidden=lang!=='en';if(bn)bn.hidden=lang!=='bn';el.dir=lang==='ar'?'rtl':'ltr';});if(!select)return;const labels={en:['سُبْحَانَ اللَّهِ · SubhanAllah','الْحَمْدُ لِلَّهِ · Alhamdulillah','اللَّهُ أَكْبَرُ · Allahu Akbar','أَسْتَغْفِرُ اللَّهَ · Astaghfirullah','Custom dhikr…'],bn:['سُبْحَانَ اللَّهِ · সুবহানাল্লাহ','الْحَمْدُ لِلَّهِ · আলহামদুলিল্লাহ','اللَّهُ أَكْبَرُ · আল্লাহু আকবার','أَسْتَغْفِرُ اللَّهَ · আস্তাগফিরুল্লাহ','নিজের জিকির লিখুন…'],ar:['سُبْحَانَ اللَّهِ · سبحان الله','الْحَمْدُ لِلَّهِ · الحمد لله','اللَّهُ أَكْبَرُ · الله أكبر','أَسْتَغْفِرُ اللَّهَ · أستغفر الله','ذكر مخصص…']};[...select.options].forEach((o,i)=>{if(i<5)o.textContent=labels[lang][i]});select.dir='ltr';select.style.textAlign='start';const custom=$('customDhikr');if(custom){custom.placeholder=lang==='bn'?'নিজের জিকির লিখুন':lang==='ar'?'اكتب ذكرك':'Write your own dhikr';custom.dir=lang==='ar'?'rtl':'auto'}const target=$('tasTarget');if(target)target.dir='ltr';} function setLang(v){if(!['en','bn','ar'].includes(v))v='en';try{localStorage.setItem('sajwa-lang',v)}catch(e){}document.documentElement.lang=v;document.documentElement.dir=v==='ar'?'rtl':'ltr';const selector=$('lang');if(selector&&selector.value!==v)selector.value=v;$('welcome').textContent=words[v].welcome;$('intro').textContent=words[v].intro;if(sajwaObserver)sajwaObserver.disconnect();sajwaTranslateTree(document.body,v);translateTasbeehControls(v);if(dailyReflectionsReady)updateDailyReflection();if(document.getElementById('learnContent')&&document.getElementById('learnView')?.classList.contains('active'))showLearnTab(window.sajwaLearnTab||'kalima');if(sajwaObserver)sajwaObserver.observe(document.body,{subtree:true,childList:true,characterData:true});}
-const savedSajwaLang=localStorage.getItem('sajwa-lang')||'en';const initialSajwaLang=['en','bn','ar'].includes(savedSajwaLang)?savedSajwaLang:'en';$('lang').value=initialSajwaLang;setLang(initialSajwaLang);sajwaEnableTranslation();playIntro();$('lang').onchange=e=>setLang(e.target.value);
+function translateTasbeehControls(lang){const select=$('dhikrPreset');document.querySelectorAll('.tasbeeh-tap-hint').forEach(el=>{const en=el.querySelector('.tap-en'),bn=el.querySelector('.tap-bn');if(en)en.hidden=lang!=='en';if(bn)bn.hidden=lang!=='bn';el.dir=lang==='ar'?'rtl':'ltr';});if(!select)return;const labels={en:['سُبْحَانَ اللَّهِ · SubhanAllah','الْحَمْدُ لِلَّهِ · Alhamdulillah','اللَّهُ أَكْبَرُ · Allahu Akbar','أَسْتَغْفِرُ اللَّهَ · Astaghfirullah','Custom dhikr…'],bn:['سُبْحَانَ اللَّهِ · সুবহানাল্লাহ','الْحَمْدُ لِلَّهِ · আলহামদুলিল্লাহ','اللَّهُ أَكْبَرُ · আল্লাহু আকবার','أَسْتَغْفِرُ اللَّهَ · আস্তাগফিরুল্লাহ','নিজের জিকির লিখুন…'],ar:['سُبْحَانَ اللَّهِ · سبحان الله','الْحَمْدُ لِلَّهِ · الحمد لله','اللَّهُ أَكْبَرُ · الله أكبر','أَسْتَغْفِرُ اللَّهَ · أستغفر الله','ذكر مخصص…']};[...select.options].forEach((o,i)=>{if(i<5)o.textContent=labels[lang][i]});select.dir='ltr';select.style.textAlign='start';const custom=$('customDhikr');if(custom){custom.placeholder=lang==='bn'?'নিজের জিকির লিখুন':lang==='ar'?'اكتب ذكرك':'Write your own dhikr';custom.dir=lang==='ar'?'rtl':'auto'}const target=$('tasTarget');if(target)target.dir='ltr';} const sajwaQiblaCopy={
+ en:{title:'Qibla Compass',subtitle:'A precision-inspired brass navigation instrument',bearing:'Qibla bearing',heading:'Phone heading',idle:'The compass will request your location and start automatically. Hold your phone flat and keep it away from magnets and metal objects.',finding:'Finding your location and activating the sensor…',error:'The compass could not start. Check location permission and try again.',active:'Live Qibla lock · The Kaaba marker and red pointer show the Qibla direction. Keep the phone flat for best accuracy.',paused:'Compass paused. Tap Start compass to resume.',unavailable:'The live compass sensor is available in the installed Android app.',start:'Start compass',stop:'Stop',notice:"The compass uses your phone's rotation sensor and local magnetic declination correction. If the needle is unstable, move the phone in a slow figure-eight and compare the direction with a trusted mosque or map."},
+ bn:{title:'কিবলা কম্পাস',subtitle:'নির্ভুল দিকনির্দেশনার জন্য তৈরি কম্পাস',bearing:'কিবলার দিক',heading:'ফোনের দিক',idle:'কম্পাস চালু করতে অবস্থানের অনুমতি চাইবে। ফোনটি সমতল রাখুন এবং চুম্বক ও ধাতব বস্তু থেকে দূরে রাখুন।',finding:'আপনার অবস্থান খোঁজা হচ্ছে এবং সেন্সর চালু হচ্ছে…',error:'কম্পাস চালু করা যায়নি। অবস্থানের অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।',active:'লাইভ কিবলা নির্দেশনা · কাবার চিহ্ন ও লাল সূচক কিবলার দিক দেখায়। নির্ভুলতার জন্য ফোন সমতল রাখুন।',paused:'কম্পাস বন্ধ আছে। আবার চালু করতে কম্পাস চালু করুন চাপুন।',unavailable:'লাইভ কম্পাস সেন্সরটি ইনস্টল করা Android অ্যাপে পাওয়া যাবে।',start:'কম্পাস চালু করুন',stop:'বন্ধ করুন',notice:'কম্পাসটি ফোনের ঘূর্ণন সেন্সর ও স্থানীয় চৌম্বক বিচ্যুতি সংশোধন ব্যবহার করে। সূচক স্থির না থাকলে ফোনটি ধীরে আটের মতো ঘোরান এবং নির্ভরযোগ্য মসজিদ বা মানচিত্রের দিকের সঙ্গে মিলিয়ে নিন।'},
+ ar:{title:'بوصلة القبلة',subtitle:'بوصلة نحاسية دقيقة لتحديد الاتجاه',bearing:'اتجاه القبلة',heading:'اتجاه الهاتف',idle:'ستطلب البوصلة إذن الموقع. أبقِ الهاتف مستوياً وبعيداً عن المغناطيس والمعادن.',finding:'جارٍ تحديد موقعك وتشغيل المستشعر…',error:'تعذر تشغيل البوصلة. تحقق من إذن الموقع وحاول مرة أخرى.',active:'اتجاه القبلة مباشر · تشير علامة الكعبة والمؤشر الأحمر إلى اتجاه القبلة. أبقِ الهاتف مستوياً للحصول على أفضل دقة.',paused:'تم إيقاف البوصلة. اضغط تشغيل البوصلة للاستئناف.',unavailable:'يتوفر مستشعر البوصلة المباشر في تطبيق Android المثبت.',start:'تشغيل البوصلة',stop:'إيقاف',notice:'تستخدم البوصلة مستشعر دوران الهاتف وتصحيح الانحراف المغناطيسي المحلي. إذا لم يستقر المؤشر، حرّك الهاتف ببطء على شكل رقم ثمانية وقارن الاتجاه بمسجد موثوق أو خريطة.'},
+"Back":"رجوع","Al-Quran":"القرآن الكريم","Read, reflect and listen":"اقرأ وتدبر واستمع","Search surah...":"ابحث عن سورة...","Select a Surah":"اختر سورة","The Noble Quran":"القرآن الكريم","Surah view":"عرض السورة","Mushaf pages":"صفحات المصحف","← Previous":"← السابق","Next →":"التالي →","Hadith Library":"مكتبة الحديث","Explore the Prophetic tradition":"تعرّف على السنة النبوية","THE SIX MAJOR COLLECTIONS":"المجموعات الست الكبرى","Knowledge with its source.":"العلم من مصادره الموثوقة","Choose a collection to browse. Every narration must retain its collection, book, hadith number and grading where supplied.":"اختر مجموعة للتصفح. يجب أن يتضمن كل حديث اسم المجموعة والكتاب ورقم الحديث ودرجته عند توفرها.","Tasbeeh":"التسبيح","Personal dhikr counter and daily target":"عداد الأذكار الشخصي والهدف اليومي","SAJWA · DIGITAL TASBEEH":"سجوى · مسبحة رقمية","SESSION ACTIVE":"الجلسة نشطة","TOTAL REMEMBRANCE":"مجموع الأذكار","KEEP GOING":"واصل الذكر","Daily target: 100":"الهدف اليومي: ١٠٠","Write your own dhikr":"اكتب ذكرك الخاص","Custom dhikr…":"ذكر مخصص…","Qibla Compass":"بوصلة القبلة","A precision-inspired brass navigation instrument":"بوصلة دقيقة لتحديد الاتجاه","Home":"الرئيسية","Quran":"القرآن","Hadith":"الحديث","Qibla":"القبلة","Prayer":"الصلاة","Sahih al-Bukhari":"صحيح البخاري","Sahih Muslim":"صحيح مسلم","Sunan Abu Dawud":"سنن أبي داود","Jami at-Tirmidhi":"جامع الترمذي","Sunan an-Nasai":"سنن النسائي","Sunan Ibn Majah":"سنن ابن ماجه"
+};
+let sajwaQiblaStatus='idle';
+function showLanguageRestartPrompt(targetLanguage){
+ const currentLanguage=localStorage.getItem('sajwa-lang')||'en';
+ if(targetLanguage===currentLanguage)return;
+ document.getElementById('sajwaLanguageRestartPrompt')?.remove();
+ const copy={
+  en:{title:'Restart required',message:'To apply the language change, SAJWA needs to restart once. Would you like to restart now?',yes:'Yes, restart',no:'No'},
+  bn:{title:'রিস্টার্ট প্রয়োজন',message:'ভাষা পরিবর্তন কার্যকর করতে SAJWA একবার রিস্টার্ট করতে হবে। আপনি কি এখন রিস্টার্ট করতে চান?',yes:'হ্যাঁ, রিস্টার্ট করুন',no:'না'},
+  ar:{title:'إعادة التشغيل مطلوبة',message:'لتطبيق تغيير اللغة، يحتاج تطبيق SAJWA إلى إعادة التشغيل مرة واحدة. هل تريد إعادة التشغيل الآن؟',yes:'نعم، أعد التشغيل',no:'لا'}
+ };
+ const t=copy[targetLanguage]||copy.en;
+ const overlay=document.createElement('div');
+ overlay.id='sajwaLanguageRestartPrompt';
+ overlay.setAttribute('role','dialog');
+ overlay.setAttribute('aria-modal','true');
+ overlay.setAttribute('lang',targetLanguage);
+ overlay.dir=targetLanguage==='ar'?'rtl':'ltr';
+ overlay.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(4,20,15,.72);backdrop-filter:blur(5px)';
+ const panel=document.createElement('div');
+ panel.style.cssText='width:min(420px,100%);padding:24px;border-radius:22px;background:var(--surface,#fffefa);color:var(--ink,#1b2a23);box-shadow:0 24px 70px rgba(0,0,0,.32);font-family:inherit';
+ const heading=document.createElement('h3');
+ heading.textContent=t.title;
+ heading.style.cssText='margin:0 0 12px;font-size:19px;font-weight:800';
+ const message=document.createElement('p');
+ message.textContent=t.message;
+ message.style.cssText='margin:0 0 22px;font-size:15px;line-height:1.8';
+ const actions=document.createElement('div');
+ actions.style.cssText='display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap';
+ const no=document.createElement('button');
+ no.type='button';no.textContent=t.no;
+ no.style.cssText='min-height:44px;padding:10px 18px;border:1px solid var(--line,#e7e8df);border-radius:12px;background:var(--soft,#edf1eb);color:var(--ink,#1b2a23);font:inherit;font-weight:700';
+ const yes=document.createElement('button');
+ yes.type='button';yes.textContent=t.yes;
+ yes.style.cssText='min-height:44px;padding:10px 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#f0dfb5,#c5a66b);color:#18352a;font:inherit;font-weight:800';
+ no.addEventListener('click',()=>{overlay.remove();const selected=$('lang');if(selected)selected.value=currentLanguage;const settings=$('settingsLanguage');if(settings)settings.value=currentLanguage});
+ yes.addEventListener('click',()=>{
+  try{localStorage.setItem('sajwa-lang',targetLanguage)}catch(e){}
+  overlay.remove();
+  try{
+   if(window.SajwaNative&&typeof SajwaNative.restartApp==='function')SajwaNative.restartApp();
+   else window.location.reload();
+  }catch(e){window.location.reload()}
+ });
+ actions.append(no,yes);panel.append(heading,message,actions);overlay.append(panel);document.body.append(overlay);yes.focus();
+}
+function syncSajwaLanguageSelectors(v=localStorage.getItem('sajwa-lang')||'en'){if(!['en','bn','ar'].includes(v))v='en';for(const id of ['lang','settingsLanguage']){const selector=$(id);if(!selector)continue;selector.querySelectorAll('option').forEach(option=>{const labels={en:'English',bn:'বাংলা',ar:'العربية'};if(Object.prototype.hasOwnProperty.call(labels,option.value))option.textContent=labels[option.value]});selector.value=v;}}
+function sajwaApplyQuranLibraryCopy(lang=localStorage.getItem('sajwa-lang')||'en'){
+ const copy={
+  en:{hub:'Read Quran',choose:'Choose how you would like to read',online:'Online Read',system:'Current Quran Reading System',library:'Book Library',different:'Different Islamic Books and Quran PDFs',existing:'Existing features',new:'New section',title:'Book Library',subtitle:'Islamic books and Quran editions',holy:'The Holy Quran',mushaf:'Arabic Mushaf · Book',complete:'Read the complete Quran in page format',read:'Read Book',back:'← Back'},
+  bn:{hub:'কুরআন পড়ুন',choose:'কীভাবে পড়তে চান তা বেছে নিন',online:'অনলাইনে পড়ুন',system:'বর্তমান কুরআন পড়ার ব্যবস্থা',library:'বইয়ের সংগ্রহ',different:'বিভিন্ন ইসলামি বই ও কুরআনের PDF',existing:'আগের সুবিধাসমূহ',new:'নতুন বিভাগ',title:'বইয়ের সংগ্রহ',subtitle:'ইসলামি বই ও কুরআনের সংস্করণ',holy:'পবিত্র কুরআন',mushaf:'আরবি মুসহাফ · বই',complete:'সম্পূর্ণ কুরআন পৃষ্ঠা আকারে পড়ুন',read:'বই পড়ুন',back:'← ফিরে যান'},
+  ar:{hub:'اقرأ القرآن',choose:'اختر طريقة القراءة',online:'القراءة عبر الإنترنت',system:'نظام قراءة القرآن الحالي',library:'مكتبة الكتب',different:'كتب إسلامية متنوعة وملفات القرآن PDF',existing:'الميزات الحالية',new:'قسم جديد',title:'مكتبة الكتب',subtitle:'كتب إسلامية وطبعات القرآن',holy:'القرآن الكريم',mushaf:'المصحف العربي · كتاب',complete:'اقرأ القرآن كاملاً على هيئة صفحات',read:'اقرأ الكتاب',back:'رجوع ←'}
+ };
+ const t=copy[lang]||copy.en, put=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value};
+ put('#quranHub .viewtop h2',t.hub);put('#quranHub .viewtop p',t.choose);
+ put('.read-quran-card.online strong',t.online);put('.read-quran-card.online .read-quran-description',t.system);
+ put('.read-quran-card.online .read-quran-tag',t.existing);put('.read-quran-card.library strong',t.library);
+ put('.read-quran-card.library .read-quran-description',t.different);put('.read-quran-card.library .read-quran-tag',t.new);
+ put('#quranLibraryPanel .viewtop h2',t.title);put('#quranLibraryPanel .viewtop p',t.subtitle);
+ put('.pdf-book-info strong',t.holy);put('.pdf-book-info span',t.mushaf);put('.pdf-book-info small',t.complete);
+ put('.pdf-open-button',t.read);
+ document.querySelectorAll('#quranHub .viewtop .back,#quranOnlinePanel .viewtop .back,#quranLibraryPanel .viewtop .back').forEach(el=>el.textContent=t.back);
+}
+function setLang(v,confirmed=false){if(!['en','bn','ar'].includes(v))v='en';const previous=localStorage.getItem('sajwa-lang')||'en';if(v!==previous&&!confirmed){showLanguageRestartPrompt(v);return}try{localStorage.setItem('sajwa-lang',v)}catch(e){}syncSajwaLanguageSelectors(v);document.documentElement.lang=v;document.documentElement.dir=v==='ar'?'rtl':'ltr';const selector=$('lang');if(selector&&selector.value!==v)selector.value=v;const settingsSelector=$('settingsLanguage');if(settingsSelector&&settingsSelector.value!==v)settingsSelector.value=v;$('welcome').textContent=words[v].welcome;$('intro').textContent=words[v].intro;if(sajwaObserver)sajwaObserver.disconnect();sajwaTranslateTree(document.body,v);sajwaApplyQuranLibraryCopy(v);sajwaApplyQuranQiblaLabels(v);translateTasbeehControls(v);if(dailyReflectionsReady)updateDailyReflection();if(document.getElementById('learnContent')&&document.getElementById('learnView')?.classList.contains('active'))showLearnTab(window.sajwaLearnTab||'kalima');if(sajwaObserver)sajwaObserver.observe(document.body,{subtree:true,childList:true});window.dispatchEvent(new CustomEvent('sajwa:languagechange',{detail:{language:v}}));applyQiblaLanguage(v);if(typeof renderPrayerDashboard==='function'&&prayerData)renderPrayerDashboard();}
+const savedSajwaLang=localStorage.getItem('sajwa-lang')||'en';const initialSajwaLang=['en','bn','ar'].includes(savedSajwaLang)?savedSajwaLang:'en';syncSajwaLanguageSelectors(initialSajwaLang);setLang(initialSajwaLang);sajwaEnableTranslation();playIntro();$('lang').onchange=e=>setLang(e.target.value);
 function setTheme(d){const enabled=!!d;document.body.classList.toggle('dark',enabled);document.documentElement.style.colorScheme=enabled?'dark':'light';$('theme').textContent=enabled?'☀':'☾';$('theme').setAttribute('aria-label',enabled?'Switch to light mode':'Switch to dark mode');try{localStorage.setItem('sajwa-dark',enabled?'1':'0')}catch(e){}if(window.syncSettingsControls)syncSettingsControls()}
 let savedTheme='0';try{savedTheme=localStorage.getItem('sajwa-dark')||'0'}catch(e){}setTheme(savedTheme==='1');$('theme').addEventListener('click',()=>setTheme(!document.body.classList.contains('dark')));
 function syncNativeSystemBars(){try{if(!window.SajwaNative||!window.SajwaNative.setSystemBarColors)return;const css=getComputedStyle(document.body);const color=(document.body.classList.contains('dark')?css.getPropertyValue('--sajwa-dark-primary'):css.getPropertyValue('--sajwa-primary')).trim()||'#082b23';window.SajwaNative.setSystemBarColors(color)}catch(e){}}
-function applySajwaTheme(id){const allowed=['emerald','ocean','midnight','royal','rose','sand'];if(!allowed.includes(id))id='emerald';document.body.dataset.theme=id;document.documentElement.dataset.theme=id;try{localStorage.setItem('sajwa-theme',id)}catch(e){}requestAnimationFrame(()=>{syncNativeSystemBars();if(window.syncSettingsControls)syncSettingsControls()})}
+function applySajwaTheme(id){const allowed=['emerald','ocean','midnight','royal','rose','pink','sand'];if(!allowed.includes(id))id='emerald';document.body.dataset.theme=id;document.documentElement.dataset.theme=id;try{localStorage.setItem('sajwa-theme',id)}catch(e){}requestAnimationFrame(()=>{syncNativeSystemBars();if(window.syncSettingsControls)syncSettingsControls()})}
 new MutationObserver(syncNativeSystemBars).observe(document.body,{attributes:true,attributeFilter:['class','data-theme']});
 const initialPalette=localStorage.getItem('sajwa-theme')||'emerald';applySajwaTheme(initialPalette);
 function syncSettingsLanguage(){const x=$('settingsLanguage');if(x)x.value=localStorage.getItem('sajwa-lang')||'en'}
 function filterFeatureCategory(category,button){document.querySelectorAll('.home-tab').forEach(x=>x.classList.remove('active'));if(button)button.classList.add('active');document.querySelectorAll('.feature-section').forEach(x=>x.hidden=category!=='all'&&x.dataset.section!==category);filterHomeFeatures()}
 function filterHomeFeatures(){const q=($('featureSearch')?.value||'').trim().toLowerCase();let shown=0;document.querySelectorAll('.feature-section').forEach(section=>{let cards=0;section.querySelectorAll('.feature').forEach(card=>{const match=!q||card.innerText.toLowerCase().includes(q);card.hidden=!match;if(match)cards++});if(q)section.hidden=cards===0;shown+=cards});$('featureNoResults').hidden=shown!==0}
-function openView(v){const target=$(v==='home'?'home':v+'View');if(!target){console.warn('SAJWA view missing:',v);return false}try{if(currentView==='qibla'&&v!=='qibla'&&typeof stopCompass==='function')stopCompass()}catch(e){console.warn(e)}currentView=v;document.querySelectorAll('.view').forEach(x=>{const isTarget=x===target;x.classList.toggle('active',isTarget);x.hidden=!isTarget;x.setAttribute('aria-hidden',String(!isTarget))});document.querySelectorAll('.bottomnav button').forEach((b,i)=>b.classList.toggle('on',['home','quran','hadith','qibla','tasbeeh'][i]===v));try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}const init=fn=>{try{if(typeof fn==='function')fn()}catch(e){console.error('SAJWA init '+v,e);window.__sajwaLastError='View '+v+': '+String(e)}};if(v==='settings')init(window.syncSettingsControls);if(v==='quran'&&!surahs.length)init(loadSurahList);if(v==='hadith')init(loadHadithBooks);if(v==='dua')init(renderDuas);if(v==='tracker')init(renderPrayerTracker);if(v==='ramadan')init(renderFastTracker);if(v==='hajj')init(renderHajj);if(v==='learn')init(renderLearning);if(v==='calendar')init(showHijri);if(v==='tasbeeh')init(updateTasProgress);if(v==='qibla'){init(buildCompassTicks);init(startCompass)}return true}
+function openQuranHub(){const hub=$('quranHub'),online=$('quranOnlinePanel'),library=$('quranLibraryPanel');if(hub)hub.hidden=false;if(online)online.hidden=true;if(library)library.hidden=true;window.scrollTo({top:0,behavior:'smooth'});}
+function openQuranOnline(){const hub=$('quranHub'),online=$('quranOnlinePanel'),library=$('quranLibraryPanel');if(hub)hub.hidden=true;if(online)online.hidden=false;if(library)library.hidden=true;if(!surahs.length)loadSurahList();window.scrollTo({top:0,behavior:'smooth'});}
+function openQuranLibrary(){const hub=$('quranHub'),online=$('quranOnlinePanel'),library=$('quranLibraryPanel');if(hub)hub.hidden=true;if(online)online.hidden=true;if(library)library.hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+function openQuranPdf(){if(window.SajwaNative&&typeof SajwaNative.openQuranPdf==='function'){const css=getComputedStyle(document.body);const lang=localStorage.getItem('sajwa-lang')||'en';SajwaNative.openQuranPdf(lang,css.getPropertyValue('--forest').trim()||'#082b23',css.getPropertyValue('--gold').trim()||'#d9bd82',css.getPropertyValue('--paper').trim()||'#f5f3ec',document.body.classList.contains('dark'));return;}alert('Book Reader is available in the SAJWA Android app.');}
+function openView(v){const target=$(v==='home'?'home':v+'View');if(!target){console.warn('SAJWA view missing:',v);return false}try{if(currentView==='qibla'&&v!=='qibla'&&typeof stopCompass==='function')stopCompass()}catch(e){console.warn(e)}currentView=v;document.querySelectorAll('.view').forEach(x=>{const isTarget=x===target;x.classList.toggle('active',isTarget);x.hidden=!isTarget;x.setAttribute('aria-hidden',String(!isTarget))});document.querySelectorAll('.bottomnav button').forEach((b,i)=>b.classList.toggle('on',['home','quran','hadith','qibla','tasbeeh'][i]===v));try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}const init=fn=>{try{if(typeof fn==='function')fn()}catch(e){console.error('SAJWA init '+v,e);window.__sajwaLastError='View '+v+': '+String(e)}};if(v==='settings')init(window.syncSettingsControls);if(v==='hadith')init(loadHadithBooks);if(v==='dua')init(renderDuas);if(v==='tracker')init(renderPrayerTracker);if(v==='ramadan')init(renderFastTracker);if(v==='hajj')init(renderHajj);if(v==='learn')init(renderLearning);if(v==='calendar')init(showHijri);if(v==='tasbeeh')init(updateTasProgress);if(v==='qibla'){init(buildCompassTicks);init(startCompass)}return true}
 async function loadSurahList(){try{const r=await fetch('https://api.alquran.cloud/v1/surah');if(!r.ok)throw Error('Network');const j=await r.json();if(j.code!==200)throw Error('API');surahs=j.data;renderSurahs();loadSurah(1)}catch(e){$('surahList').innerHTML='<div class="error">Could not load Quran index. Please check your internet connection and try again.</div>'}}
 function renderSurahs(list=surahs){$('surahList').innerHTML=list.map(s=>'<button class="surahrow '+(s.number===currentSurah?'selected':'')+'" onclick="loadSurah('+s.number+')"><span class="surahname"><span class="sno">'+s.number+'</span><span><b>'+esc(s.englishName)+'</b><small>'+s.englishNameTranslation+' · '+s.numberOfAyahs+' Ayahs</small></span></span><span class="surahar">'+esc(s.name)+'</span></button>').join('')}
 function filterSurahs(){const q=$('surahSearch').value.toLowerCase();renderSurahs(surahs.filter(s=>(s.englishName+' '+s.englishNameTranslation+' '+s.number).toLowerCase().includes(q)))}
@@ -2132,7 +2313,7 @@ async function loadHadithSection(n){if(!activeHadithBook||!n)return;activeHadith
 function renderHadithRows(rows){const lang=$('hadithLanguage').value,box=$('hadithList');if(!rows.length){box.innerHTML='<div class="notice">No narrations found in this chapter.</div>';return}box.innerHTML=rows.map(h=>{const grades=(h.grades||[]).map(g=>g.grade||g.name||'').filter(Boolean).join(' · '),id=String(h.hadithnumber??h.arabicnumber??'');const font=lang==='ara'?'25px/2 Amiri,serif':lang==='ben'?'17px/1.9 Hind Siliguri,sans-serif':'17px/1.9 inherit';const direction=lang==='ara'?'rtl':'auto';const align=lang==='ara'?'right':'start';return `<article class="hadith-card" style="padding:17px;margin:12px 0;border-radius:17px;border:1px solid var(--line);background:var(--surface)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:var(--gold)">#${esc(id)}</b><button class="smallbtn" onclick="toggleHadithBookmark('${activeHadithBook}','${esc(id)}')">${isHadithBookmarked(activeHadithBook,id)?'★ Saved':'☆ Save'}</button></div><p style="font:${font};text-align:${align};direction:${direction};white-space:pre-wrap;margin:12px 0" lang="${lang==='ara'?'ar':lang==='ben'?'bn':'en'}" dir="${direction}">${esc(h.text)}</p><div class="muted" style="font-size:11px;margin-top:10px">${esc(activeHadithBook)} · Hadith ${esc(id)}${grades?' · '+esc(grades):''}</div></article>`}).join('')}
 function isHadithBookmarked(book,id){try{return JSON.parse(localStorage.getItem('sajwa-hadith-bookmarks')||'[]').some(x=>x.book===book&&x.id===id)}catch(e){return false}}
 function toggleHadithBookmark(book,id){let a=[];try{a=JSON.parse(localStorage.getItem('sajwa-hadith-bookmarks')||'[]')}catch(e){}const i=a.findIndex(x=>x.book===book&&x.id===id);if(i>=0)a.splice(i,1);else a.push({book,id});try{localStorage.setItem('sajwa-hadith-bookmarks',JSON.stringify(a))}catch(e){}renderHadithRows(activeHadithRows)}
-async function searchHadith(){if(!activeHadithBook)return;const q=$('hadithSearch').value.trim();if(!q)return;const lang=$('hadithLanguage').value,edition=hadithEdition(activeHadithBook,lang);if(/^\\d+$/.test(q)){ $('hadithReaderNotice').textContent='Loading hadith number '+q+'…';try{const d=await hadithJson('editions/'+edition+'/'+q);activeHadithRows=d.hadiths||[];renderHadithRows(activeHadithRows);$('hadithReaderNotice').textContent='Search result · '+activeHadithBook+' · Hadith '+q}catch(e){$('hadithReaderNotice').textContent='That hadith number was not found in this edition.'}return}const needle=q.toLocaleLowerCase();const matches=activeHadithRows.filter(h=>String(h.text||'').toLocaleLowerCase().includes(needle));renderHadithRows(matches);$('hadithReaderNotice').textContent=matches.length+' matching narrations in the selected chapter. Text search is chapter-scoped; use a number for a direct lookup.'}
+async function searchHadith(){if(!activeHadithBook)return;const q=$('hadithSearch').value.trim();if(!q)return;const lang=$('hadithLanguage').value,edition=getHadithEdition(activeHadithBook,lang);if(/^\\d+$/.test(q)){ $('hadithReaderNotice').textContent='Loading hadith number '+q+'…';try{const d=await hadithJson('editions/'+edition+'/'+q);activeHadithRows=d.hadiths||[];renderHadithRows(activeHadithRows);$('hadithReaderNotice').textContent='Search result · '+activeHadithBook+' · Hadith '+q}catch(e){$('hadithReaderNotice').textContent='That hadith number was not found in this edition.'}return}const needle=q.toLocaleLowerCase();const matches=activeHadithRows.filter(h=>String(h.text||'').toLocaleLowerCase().includes(needle));renderHadithRows(matches);$('hadithReaderNotice').textContent=matches.length+' matching narrations in the selected chapter. Text search is chapter-scoped; use a number for a direct lookup.'}
 function changeHadithSection(delta){const sel=$('hadithSection'),opts=[...sel.options],i=opts.findIndex(o=>o.value===sel.value),next=opts[i+delta];if(next){sel.value=next.value;loadHadithSection(next.value)}}
 let compassStartPending=false;
 function requestPrayerTimes(){if(window.SajwaNative){$('prayerStatus').textContent='Requesting location to calculate local prayer times…';$('prayerGrid').innerHTML='<div class="prayer-cell"><b>Fajr</b><span>— —</span></div><div class="prayer-cell"><b>Sunrise</b><span>— —</span></div><div class="prayer-cell"><b>Dhuhr</b><span>— —</span></div><div class="prayer-cell"><b>Asr</b><span>— —</span></div><div class="prayer-cell"><b>Maghrib</b><span>— —</span></div><div class="prayer-cell"><b>Isha</b><span>— —</span></div>';$('locBtn').disabled=true;try{SajwaNative.requestLocation()}catch(e){$('locBtn').disabled=false;$('prayerStatus').textContent='Could not request location. Please check app permissions and try again.'}}else $('prayerStatus').textContent='Location-based calculation is available in the Android app.'}
@@ -2142,13 +2323,17 @@ function openBatterySettings(){if(window.SajwaNative&&typeof SajwaNative.openBat
 
 function prayerTimeMinutes(value){const str=String(value||'').replace(/[\\u00a0\\u202f]/g,' ').trim();const m=str.match(/(\\d{1,2}):(\\d{2})(?::\\d{2})?\\s*(AM|PM)?/i);if(!m)return null;let h=+m[1],n=+m[2],ap=(m[3]||'').toUpperCase();if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0;if(h>23||n>59)return null;return h*60+n}
 function prayerKey(name){const n=String(name||'').normalize('NFKD').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9\u0980-\u09ff\u0600-\u06ff]+/g,' ').trim();if(n.includes('fajr')||n.includes('subh')||n.includes('ফজর')||n.includes('الفجر'))return'fajr';if(n.includes('sunrise')||n==='shuruq'||n==='shurooq'||n.includes('সূর্যোদয়')||n.includes('الشروق'))return'sunrise';if(n.includes('dhuhr')||n.includes('zuhr')||n.includes('zuhur')||n.includes('noon')||n.includes('যোহর')||n.includes('الظهر'))return'dhuhr';if(n.includes('asr')||n.includes('আসর')||n.includes('العصر'))return'asr';if(n.includes('maghrib')||n.includes('sunset')||n==='iftar'||n.includes('মাগরিব')||n.includes('المغرب'))return'maghrib';if(n.includes('isha')||n.includes('এশা')||n.includes('العشاء'))return'isha';return n}
-function pText(en,bn){return(localStorage.getItem('sajwa-lang')||'en')==='bn'?bn:en}
-function renderPrayerDashboard(){if(!prayerData||!Array.isArray(prayerData.times)||!prayerData.times.length)return;const now=new Date(),nowMs=now.getTime(),labels={fajr:['Fajr','ফজর'],sunrise:['Sunrise','সূর্যোদয়'],dhuhr:['Dhuhr','যোহর'],asr:['Asr','আসর'],maghrib:['Maghrib','মাগরিব'],isha:['Isha','এশা']};const rawRows=prayerData.times.map(x=>{const mins=prayerTimeMinutes(x.time);let at=Number(x.timestamp)>0?new Date(Number(x.timestamp)):null;if((!at||!Number.isFinite(at.getTime()))&&mins!==null)at=new Date(now.getFullYear(),now.getMonth(),now.getDate(),Math.floor(mins/60),mins%60);return{name:x.name,time:x.time,key:prayerKey(x.name),mins,at}});const rows=['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(key=>rawRows.find(x=>x.key===key)||({name:labels[key][0],time:'—',key,mins:null,at:null}));const main=['fajr','dhuhr','asr','maghrib','isha'];let next=rows.filter(x=>main.includes(x.key)&&x.at&&x.at.getTime()>nowMs).sort((a,b)=>a.at-b.at)[0];if(!next){const f=rows.find(x=>x.key==='fajr');if(f){let at=f.at|| (f.mins!==null?new Date(now.getFullYear(),now.getMonth(),now.getDate(),Math.floor(f.mins/60),f.mins%60):null);if(at){while(at.getTime()<=nowMs)at.setDate(at.getDate()+1);next={...f,at}}}}const date=$('prayerDate');if(date)date.textContent=now.toLocaleDateString((localStorage.getItem('sajwa-lang')||'en')==='bn'?'bn-BD':'en-GB',{weekday:'short',day:'numeric',month:'short'});if($('prayerGrid'))$('prayerGrid').innerHTML=rows.map((x,i)=>{const l=labels[x.key]||[x.name,x.name],active=!!(next&&x.key===next.key),glyph={fajr:'☾',sunrise:'☀',dhuhr:'◉',asr:'◷',maghrib:'◌',isha:'✧'}[x.key]||'✦';return '<div class="prayer-cell'+(active?' active':'')+'" data-prayer="'+esc(x.key)+'"><div class="prayer-cell-top"><span class="prayer-cell-name">'+esc(pText(l[0],l[1]))+'</span><span class="prayer-cell-glyph" aria-hidden="true">'+glyph+'</span></div><span class="prayer-cell-time">'+esc(x.time||'—')+'</span><span class="prayer-cell-state">'+(active?esc(pText('UP NEXT','পরবর্তী')):esc(pText('DAILY PRAYER','ওয়াক্ত')) )+'</span></div>'}).join('');const f=rows.find(x=>x.key==='fajr'),m=rows.find(x=>x.key==='maghrib');if($('fastingSehri'))$('fastingSehri').textContent=f?f.time:'—';if($('fastingIftar'))$('fastingIftar').textContent=m?m.time:'—';if($('sehriLabel'))$('sehriLabel').textContent=pText('SEHRI ENDS · FAJR','সেহরির শেষ সময় · ফজর');if($('iftarLabel'))$('iftarLabel').textContent=pText('IFTAR · MAGHRIB','ইফতারের সময় · মাগরিব');if($('fastingTimesTitle'))$('fastingTimesTitle').textContent=pText('Fasting times','সেহরি ও ইফতারের সময়');if($('fastingTimesHint'))$('fastingTimesHint').textContent=pText('Daily • based on local prayer times','প্রতিদিন • স্থানীয় নামাজের সময় অনুযায়ী');if($('prayerKicker'))$('prayerKicker').textContent=pText('YOUR DAILY WORSHIP','আপনার দৈনন্দিন ইবাদত');if($('prayerHeading'))$('prayerHeading').textContent=pText('Prayer times','নামাজের সময়');if($('todayScheduleLabel'))$('todayScheduleLabel').textContent=pText("Today's schedule",'আজকের সময়সূচি');if($('prayerNextLabel'))$('prayerNextLabel').textContent=pText('UPCOMING PRAYER','পরবর্তী নামাজ');if($('prayerCountdownLabel'))$('prayerCountdownLabel').textContent=pText('TIME REMAINING','বাকি সময়');if($('locBtnText'))$('locBtnText').textContent=pText('Refresh location','অবস্থান হালনাগাদ');if($('prayerNextName'))$('prayerNextName').textContent=next?pText((labels[next.key]||[next.name,next.name])[0],(labels[next.key]||[next.name,next.name])[1]):'—';if($('prayerNextTime'))$('prayerNextTime').textContent=next?next.time:'';if(next&&next.at){const sec=Math.max(0,Math.floor((next.at.getTime()-nowMs)/1000)),hh=String(Math.floor(sec/3600)).padStart(2,'0'),mm=String(Math.floor(sec%3600/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');if($('prayerCountdown'))$('prayerCountdown').textContent=hh+':'+mm+':'+ss;const previous=rows.filter(x=>main.includes(x.key)&&x.at&&x.at.getTime()<=nowMs).sort((a,b)=>b.at-a.at)[0];let from=previous?previous.at.getTime():next.at.getTime()-3*60*60*1000;const span=next.at.getTime()-from,pct=span>0?Math.max(0,Math.min(100,(nowMs-from)/span*100)):0;if($('prayerProgress'))$('prayerProgress').style.width=pct+'%'}else{if($('prayerCountdown'))$('prayerCountdown').textContent='--:--:--';if($('prayerProgress'))$('prayerProgress').style.width='0%'}if($('prayerStatusShort'))$('prayerStatusShort').textContent=pText('Local times','স্থানীয় সময়')}
-window.onSajwaPrayerData=function(raw){try{prayerData=JSON.parse(raw);if(!prayerData||!Array.isArray(prayerData.times)||!prayerData.times.length)throw Error('Missing prayer data');$('locationLabel').textContent=(prayerData.country||'Local location')+' · '+(prayerData.timezone||'Device time');renderPrayerDashboard();$('prayerStatus').textContent='Method: '+prayerData.method+' · Asr: '+prayerData.madhab+'. '+(prayerData.alarmsScheduled?'Automatic Adhan alarms scheduled for the next 7 days.':'Prayer times calculated. Enable exact alarms for automatic Adhan.')+' Sehri ends at Fajr; Iftar begins at Maghrib. Confirm local mosque timetable.';$('locBtn').disabled=false;$('locBtnText').textContent=pText('Refresh location','অবস্থান হালনাগাদ');$('qiblaDegree').textContent=Number(prayerData.qibla).toFixed(1)+'°';if(compassStartPending&&window.SajwaNative){compassStartPending=false;SajwaNative.startCompass();$('compassStatus').textContent='Compass active · point your phone toward the Kaaba direction.'}}catch(e){$('locBtn').disabled=false;$('prayerStatus').textContent='Prayer times could not be displayed. Please refresh location.'}};
-window.onSajwaPrayerError=msg=>{$('locBtn').disabled=false;$('prayerStatus').textContent=msg;compassStartPending=false;if(currentView==='qibla'&&$('compassStatus'))$('compassStatus').textContent=msg};
-function startCompass(){if(window.SajwaNative){compassStartPending=true;$('compassStatus').textContent='Finding your location and activating the sensor…';try{SajwaNative.requestLocation()}catch(e){compassStartPending=false;$('compassStatus').textContent='Could not start the compass. Check location permission and try again.'}}else $('compassStatus').textContent='The live compass sensor is available in the installed Android app.'}window.onSajwaCompassError=function(message){compassStartPending=false;$('compassStatus').textContent=message};
-function stopCompass(){compassStartPending=false;if(window.SajwaNative)SajwaNative.stopCompass();if($('compassStatus'))$('compassStatus').textContent='Compass paused. Tap Start compass to resume.'}
-function buildCompassTicks(){const g=document.getElementById('compassTicks');if(!g||g.dataset.built)return;g.dataset.built='1';const ns='http://www.w3.org/2000/svg';for(let d=0;d<360;d+=5){const major=d%30===0,mid=d%10===0;const r1=major?116:(mid?120:124),r2=130;const rad=(d-90)*Math.PI/180;const line=document.createElementNS(ns,'line');line.setAttribute('x1',160+Math.cos(rad)*r1);line.setAttribute('y1',160+Math.sin(rad)*r1);line.setAttribute('x2',160+Math.cos(rad)*r2);line.setAttribute('y2',160+Math.sin(rad)*r2);line.setAttribute('stroke',major?'#55472f':'#89764f');line.setAttribute('stroke-width',major?'2':'1');line.setAttribute('opacity',major?'0.95':'0.62');g.appendChild(line)}}window.onSajwaCompass=function(relative,heading){const rose=$('compassRose'),needle=$('qiblaNeedle');if(rose)rose.setAttribute('transform','rotate('+(-heading)+' 160 160)');if(needle)needle.setAttribute('transform','rotate('+relative+' 160 160)');$('qiblaDegree').textContent=Number((heading+relative+360)%360).toFixed(1)+'°';$('phoneHeading').textContent=Number(heading).toFixed(1)+'°';$('compassStatus').textContent='Live Qibla lock · The Kaaba marker and red pointer show the Qibla direction. Keep the phone flat for best accuracy.'};
+const sajwaArabicPrayerLabels={Fajr:'الفجر',Sunrise:'الشروق',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};function pText(en,bn,ar){const pageLang=document.documentElement.lang;const storedLang=localStorage.getItem('sajwa-lang')||'en';const lang=['en','bn','ar'].includes(pageLang)?pageLang:(['en','bn','ar'].includes(storedLang)?storedLang:'en');return lang==='bn'?bn:lang==='ar'?(ar||sajwaArabicPrayerLabels[en]||en):en}
+function renderPrayerDashboard(){if(!prayerData||!Array.isArray(prayerData.times)||!prayerData.times.length)return;const now=new Date(),nowMs=now.getTime(),labels={fajr:['Fajr','ফজর','الفجر'],sunrise:['Sunrise','সূর্যোদয়','الشروق'],dhuhr:['Dhuhr','যোহর','الظهر'],asr:['Asr','আসর','العصر'],maghrib:['Maghrib','মাগরিব','المغرب'],isha:['Isha','এশা','العشاء']};const rawRows=prayerData.times.map(x=>{const mins=prayerTimeMinutes(x.time);let at=Number(x.timestamp)>0?new Date(Number(x.timestamp)):null;if((!at||!Number.isFinite(at.getTime()))&&mins!==null)at=new Date(now.getFullYear(),now.getMonth(),now.getDate(),Math.floor(mins/60),mins%60);return{name:x.name,time:x.time,key:prayerKey(x.name),mins,at}});const rows=['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(key=>rawRows.find(x=>x.key===key)||({name:labels[key][0],time:'—',key,mins:null,at:null}));const main=['fajr','dhuhr','asr','maghrib','isha'];let next=rows.filter(x=>main.includes(x.key)&&x.at&&x.at.getTime()>nowMs).sort((a,b)=>a.at-b.at)[0];if(!next){const f=rows.find(x=>x.key==='fajr');if(f){let at=f.at|| (f.mins!==null?new Date(now.getFullYear(),now.getMonth(),now.getDate(),Math.floor(f.mins/60),f.mins%60):null);if(at){while(at.getTime()<=nowMs)at.setDate(at.getDate()+1);next={...f,at}}}}const date=$('prayerDate');if(date)date.textContent=now.toLocaleDateString((localStorage.getItem('sajwa-lang')||'en')==='bn'?'bn-BD':'en-GB',{weekday:'short',day:'numeric',month:'short'});if($('prayerGrid'))$('prayerGrid').innerHTML=rows.map((x,i)=>{const l=labels[x.key]||[x.name,x.name],active=!!(next&&x.key===next.key),glyph={fajr:'☾',sunrise:'☀',dhuhr:'◉',asr:'◷',maghrib:'◌',isha:'✧'}[x.key]||'✦';return '<div class="prayer-cell'+(active?' active':'')+'" data-prayer="'+esc(x.key)+'"><div class="prayer-cell-top"><span class="prayer-cell-name">'+esc(pText(l[0],l[1],l[2]))+'</span><span class="prayer-cell-glyph" aria-hidden="true">'+glyph+'</span></div><span class="prayer-cell-time">'+esc(x.time||'—')+'</span><span class="prayer-cell-state">'+(active?esc(pText('UP NEXT','পরবর্তী','التالية')):esc(pText('DAILY PRAYER','ওয়াক্ত','صلاة اليوم')) )+'</span></div>'}).join('');const f=rows.find(x=>x.key==='fajr'),m=rows.find(x=>x.key==='maghrib');if($('fastingSehri'))$('fastingSehri').textContent=f?f.time:'—';if($('fastingIftar'))$('fastingIftar').textContent=m?m.time:'—';if($('sehriLabel'))$('sehriLabel').textContent=pText('SEHRI ENDS · FAJR','সেহরির শেষ সময় · ফজর');if($('iftarLabel'))$('iftarLabel').textContent=pText('IFTAR · MAGHRIB','ইফতারের সময় · মাগরিব');if($('fastingTimesTitle'))$('fastingTimesTitle').textContent=pText('Fasting times','সেহরি ও ইফতারের সময়');if($('fastingTimesHint'))$('fastingTimesHint').textContent=pText('Daily • based on local prayer times','প্রতিদিন • স্থানীয় নামাজের সময় অনুযায়ী');if($('prayerKicker'))$('prayerKicker').textContent=pText('YOUR DAILY WORSHIP','আপনার দৈনন্দিন ইবাদত');if($('prayerHeading'))$('prayerHeading').textContent=pText('Prayer times','নামাজের সময়');if($('todayScheduleLabel'))$('todayScheduleLabel').textContent=pText("Today's schedule",'আজকের সময়সূচি');if($('prayerNextLabel'))$('prayerNextLabel').textContent=pText('UPCOMING PRAYER','পরবর্তী নামাজ');if($('prayerCountdownLabel'))$('prayerCountdownLabel').textContent=pText('TIME REMAINING','বাকি সময়');if($('locBtnText'))$('locBtnText').textContent=pText('Refresh location','অবস্থান হালনাগাদ');if($('prayerNextName'))$('prayerNextName').textContent=next?pText((labels[next.key]||[next.name,next.name,next.name])[0],(labels[next.key]||[next.name,next.name,next.name])[1],(labels[next.key]||[next.name,next.name,next.name])[2]):'—';if($('prayerNextTime'))$('prayerNextTime').textContent=next?next.time:'';if(next&&next.at){const sec=Math.max(0,Math.floor((next.at.getTime()-nowMs)/1000)),hh=String(Math.floor(sec/3600)).padStart(2,'0'),mm=String(Math.floor(sec%3600/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');if($('prayerCountdown'))$('prayerCountdown').textContent=hh+':'+mm+':'+ss;const previous=rows.filter(x=>main.includes(x.key)&&x.at&&x.at.getTime()<=nowMs).sort((a,b)=>b.at-a.at)[0];let from=previous?previous.at.getTime():next.at.getTime()-3*60*60*1000;const span=next.at.getTime()-from,pct=span>0?Math.max(0,Math.min(100,(nowMs-from)/span*100)):0;if($('prayerProgress'))$('prayerProgress').style.width=pct+'%'}else{if($('prayerCountdown'))$('prayerCountdown').textContent='--:--:--';if($('prayerProgress'))$('prayerProgress').style.width='0%'}if($('prayerStatusShort'))$('prayerStatusShort').textContent=pText('Local times','স্থানীয় সময়','التوقيت المحلي')}
+window.onSajwaPrayerData=function(raw){try{prayerData=JSON.parse(raw);window.prayerData=prayerData;if(!prayerData||!Array.isArray(prayerData.times)||!prayerData.times.length)throw Error('Missing prayer data');$('locationLabel').textContent=(prayerData.country||'Local location')+' · '+(prayerData.timezone||'Device time');renderPrayerDashboard();$('prayerStatus').textContent='Method: '+prayerData.method+' · Asr: '+prayerData.madhab+'. '+(prayerData.alarmsScheduled?'Automatic Adhan alarms scheduled for the next 7 days.':'Prayer times calculated. Enable exact alarms for automatic Adhan.')+' Sehri ends at Fajr; Iftar begins at Maghrib. Confirm local mosque timetable.';window.dispatchEvent(new Event('sajwa:prayerdata'));$('locBtn').disabled=false;$('locBtnText').textContent=pText('Refresh location','অবস্থান হালনাগাদ');$('qiblaDegree').textContent=Number(prayerData.qibla).toFixed(1)+'°';if(compassStartPending&&window.SajwaNative){compassStartPending=false;SajwaNative.startCompass();setQiblaStatus('active')}}catch(e){$('locBtn').disabled=false;$('prayerStatus').textContent='Prayer times could not be displayed. Please refresh location.'}};
+window.onSajwaPrayerError=msg=>{$('locBtn').disabled=false;$('prayerStatus').textContent=msg;compassStartPending=false;if(currentView==='qibla')setQiblaStatus('error')};
+
+function setQiblaStatus(state){sajwaQiblaStatus=state;const lang=localStorage.getItem('sajwa-lang')||'en',copy=sajwaQiblaCopy[lang]||sajwaQiblaCopy.en,el=$('compassStatus');if(el)el.textContent=copy[state]||copy.idle}
+function applyQiblaLanguage(lang){const copy=sajwaQiblaCopy[lang]||sajwaQiblaCopy.en;const put=(id,value)=>{const el=$(id);if(el)el.textContent=value};const root=$('qiblaView');if(!root)return;const heading=root.querySelector('.viewtop h2'),subtitle=root.querySelector('.viewtop p');if(heading)heading.textContent=copy.title;if(subtitle)subtitle.textContent=copy.subtitle;put('qiblaBearingLabel',copy.bearing);put('phoneHeadingLabel',copy.heading);put('startCompassBtn',copy.start);put('stopCompassBtn',copy.stop);put('qiblaNotice',copy.notice);setQiblaStatus(sajwaQiblaStatus)}
+function startCompass(){if(window.SajwaNative){compassStartPending=true;setQiblaStatus('finding');try{SajwaNative.requestLocation()}catch(e){compassStartPending=false;setQiblaStatus('error')}}else setQiblaStatus('unavailable')}
+window.onSajwaCompassError=function(message){compassStartPending=false;setQiblaStatus('error')};
+function stopCompass(){compassStartPending=false;if(window.SajwaNative)SajwaNative.stopCompass();setQiblaStatus('paused')}
+function buildCompassTicks(){const g=document.getElementById('compassTicks');if(!g||g.dataset.built)return;g.dataset.built='1';const ns='http://www.w3.org/2000/svg';for(let d=0;d<360;d+=5){const major=d%30===0,mid=d%10===0;const r1=major?116:(mid?120:124),r2=130;const rad=(d-90)*Math.PI/180;const line=document.createElementNS(ns,'line');line.setAttribute('x1',160+Math.cos(rad)*r1);line.setAttribute('y1',160+Math.sin(rad)*r1);line.setAttribute('x2',160+Math.cos(rad)*r2);line.setAttribute('y2',160+Math.sin(rad)*r2);line.setAttribute('stroke',major?'#55472f':'#89764f');line.setAttribute('stroke-width',major?'2':'1');line.setAttribute('opacity',major?'0.95':'0.62');g.appendChild(line)}}window.onSajwaCompass=function(relative,heading){const rose=$('compassRose'),needle=$('qiblaNeedle');if(rose)rose.setAttribute('transform','rotate('+(-heading)+' 160 160)');if(needle)needle.setAttribute('transform','rotate('+relative+' 160 160)');$('qiblaDegree').textContent=Number((heading+relative+360)%360).toFixed(1)+'°';$('phoneHeading').textContent=Number(heading).toFixed(1)+'°';setQiblaStatus('active')};
 let tasbeehSaveTimer=null;
 function persistTasbeehCount(){if(tasbeehSaveTimer)clearTimeout(tasbeehSaveTimer);tasbeehSaveTimer=setTimeout(()=>{try{localStorage.setItem('sajwa-count',String(tasCount))}catch(e){}tasbeehSaveTimer=null},350)}
 function incrementTasbeeh(){tasCount++;$('tasCount').textContent=String(tasCount);updateTasProgress();persistTasbeehCount();if(navigator.vibrate){try{navigator.vibrate(8)}catch(e){}}}
@@ -2166,19 +2351,26 @@ const salahDuaRows=[
 function showHijri(){try{$('hijriDate').textContent=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{dateStyle:'full'}).format(new Date())}catch(e){$('hijriDate').textContent='Hijri calendar unavailable on this device'}}
 const dailyReflections=[
 {kind:'QURAN · আয়াত',ar:'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',bn:'জেনে রাখো, আল্লাহর স্মরণেই অন্তরসমূহ প্রশান্তি লাভ করে।',en:'Surely, in the remembrance of Allah do hearts find comfort.',ref:'Quran 13:28'},
-{kind:'QURAN · আয়াত',ar:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',bn:'নিশ্চয়ই কষ্টের সঙ্গে স্বস্তি রয়েছে। নিশ্চয়ই কষ্টের সঙ্গে স্বস্তি রয়েছে।',en:'So, surely with hardship comes ease. Surely with hardship comes ease.',ref:'Quran 94:5–6'},
+{kind:'QURAN · আয়াত',ar:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',bn:'নিশ্চয়ই কষ্টের সঙ্গে স্বস্তি রয়েছে।',en:'Indeed, with hardship comes ease.',ref:'Quran 94:5–6'},
 {kind:'QURAN · আয়াত',ar:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',bn:'আল্লাহ কোনো ব্যক্তিকে তার সাধ্যের বাইরে দায়িত্ব দেন না।',en:'Allah does not burden a soul beyond what it can bear.',ref:'Quran 2:286'},
-{kind:'HADITH · সহিহ মুসলিম',ar:'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ',bn:'যে ব্যক্তি জ্ঞান অর্জনের উদ্দেশ্যে কোনো পথে চলে, আল্লাহ তার জন্য জান্নাতের পথ সহজ করে দেন।',en:'Whoever follows a path seeking knowledge, Allah makes a path to Paradise easy for them.',ref:'Sahih Muslim 2699a'},
-{kind:'HADITH · সহিহ বুখারি',ar:'أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ',bn:'আল্লাহর কাছে সবচেয়ে প্রিয় আমল হলো যা নিয়মিত করা হয়, যদিও তা অল্প হয়।',en:'The deeds most beloved to Allah are those done consistently, even if they are few.',ref:'Sahih al-Bukhari 6464'}
+{kind:'QURAN · আয়াত',ar:'قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنْفُسِهِمْ لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ',bn:'বলুন, হে আমার বান্দারা! তোমরা আল্লাহর রহমত থেকে নিরাশ হয়ো না।',en:'Do not despair of the mercy of Allah.',ref:'Quran 39:53 (excerpt)'},
+{kind:'QURAN · আয়াত',ar:'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ',bn:'তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব। আমার প্রতি কৃতজ্ঞ হও।',en:'Remember Me; I will remember you. Be grateful to Me.',ref:'Quran 2:152'},
+{kind:'QURAN · আয়াত',ar:'وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنْتُمُ الْأَعْلَوْنَ إِنْ كُنْتُمْ مُؤْمِنِينَ',bn:'তোমরা হীনবল হয়ো না এবং দুঃখিত হয়ো না; মুমিন হলে তোমরাই বিজয়ী হবে।',en:'Do not lose heart or grieve; you will have the upper hand if you are believers.',ref:'Quran 3:139'},
+{kind:'QURAN · আয়াত',ar:'وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ',bn:'যে আল্লাহকে ভয় করে, আল্লাহ তার জন্য উত্তরণের পথ করে দেন এবং ধারণাতীত উৎস থেকে রিজিক দেন।',en:'Whoever is mindful of Allah, He makes a way out for them and provides from unexpected sources.',ref:'Quran 65:2–3 (excerpt)'},
+{kind:'HADITH · সহিহ বুখারি',ar:'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',bn:'নিশ্চয়ই সকল কাজের ফল নিয়তের ওপর নির্ভরশীল।',en:'Actions are judged by intentions.',ref:'Sahih al-Bukhari 1'},
+{kind:'HADITH · সহিহ বুখারি',ar:'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّىٰ يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',bn:'তোমাদের কেউ প্রকৃত মুমিন হবে না, যতক্ষণ না নিজের জন্য যা পছন্দ করে, তার ভাইয়ের জন্যও তা পছন্দ করে।',en:'None of you truly believes until he loves for his brother what he loves for himself.',ref:'Sahih al-Bukhari 13'},
+{kind:'HADITH · সহিহ বুখারি',ar:'فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ',bn:'যে আল্লাহ ও শেষ দিনের প্রতি ঈমান রাখে, সে যেন ভালো কথা বলে অথবা নীরব থাকে।',en:'Whoever believes in Allah and the Last Day should speak good or remain silent.',ref:'Sahih al-Bukhari 6018'},
+{kind:'HADITH · সহিহ মুসলিম',ar:'وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ',bn:'বান্দা যতক্ষণ তার ভাইয়ের সাহায্যে থাকে, আল্লাহ ততক্ষণ তাকে সাহায্য করেন।',en:'Allah helps the servant as long as the servant helps his brother.',ref:'Sahih Muslim 2699'},
+{kind:'HADITH · সহিহ মুসলিম',ar:'الرَّاحِمُونَ يَرْحَمُهُمُ الرَّحْمَٰنُ',bn:'দয়াশীলদের প্রতি পরম করুণাময় আল্লাহ দয়া করেন।',en:'The Most Merciful shows mercy to those who are merciful.',ref:'Jami at-Tirmidhi 1924 · Sahih'}
 ];
 dailyReflectionsReady=true;
 function updateDailyReflection(){
- const slot=Math.floor(Date.now()/300000)%dailyReflections.length,d=dailyReflections[slot],lang=localStorage.getItem('sajwa-lang')||'en';
+ const slot=Math.floor(Date.now()/120000)%dailyReflections.length,d=dailyReflections[slot],lang=localStorage.getItem('sajwa-lang')||'en';
  $('dailyKind').textContent=d.kind;$('dailyArabic').textContent=d.ar;
  $('dailyMeaning').textContent=lang==='bn'?d.bn:d.en;$('dailyMeaning').setAttribute('lang',lang==='bn'?'bn':'en');
  $('dailyReference').textContent=d.ref;
 }
-updateDailyReflection();setInterval(updateDailyReflection,300000);
+updateDailyReflection();setInterval(updateDailyReflection,120000);
 function closeModal(){$('modal').classList.remove('open')}
 function testAdhan(){if(window.SajwaNative){SajwaNative.testAdhan();$('adhanStatus').textContent='Starting SAJWA Adhan…'}else $('adhanStatus').textContent='Adhan playback requires the Android app.'}
 function stopAdhan(){if(window.SajwaNative)SajwaNative.stopAdhan();$('adhanStatus').textContent='Adhan stopped.'}
@@ -2254,7 +2446,7 @@ window.sajwaLearnTitleEn=Object.assign(window.sajwaLearnTitleEn||{},{
 'ঘুম থেকে ওঠার দোয়া':'Dua upon waking','ঘুমানোর দোয়া':'Dua before sleeping','খাবার শুরুর দোয়া':'Dua before eating','খাবার শেষে':'Dua after eating','ঘর থেকে বের হওয়ার দোয়া':'Dua for leaving home','ঘরে প্রবেশের দোয়া':'Dua for entering the home','টয়লেটে প্রবেশের দোয়া':'Dua for entering the restroom','টয়লেট থেকে বের হওয়ার দোয়া':'Dua for leaving the restroom','হাঁচি দিলে':'After sneezing','অন্যের হাঁচির জবাব':'Reply to someone who sneezes','কষ্ট বা দুশ্চিন্তায়':'During distress or worry','জ্ঞান বৃদ্ধির দোয়া':'Dua for increased knowledge','মা-বাবার জন্য দোয়া':'Dua for parents','ক্ষমা ও রহমতের দোয়া':'Dua for forgiveness and mercy','মসজিদে প্রবেশের দোয়া':'Dua for entering the mosque',
 'বাথরুমে প্রবেশ':'Entering the bathroom','বাথরুম থেকে বের হওয়া':'Leaving the bathroom','মসজিদে প্রবেশ':'Entering the mosque','মসজিদ থেকে বের হওয়া':'Leaving the mosque','বাড়ি থেকে বের হওয়া':'Leaving home','বাড়িতে প্রবেশ':'Entering home','নতুন পোশাক পরা':'Wearing new clothes','রাগ হলে':'When angry','বিপদে পড়লে':'At a time of hardship','ক্ষমা প্রার্থনা':'Seeking forgiveness','দুশ্চিন্তা ও দুঃখে':'During anxiety and grief','ঋণ ও অভাব থেকে আশ্রয়':'Seeking refuge from debt and need','উপকারী জ্ঞান':'Seeking beneficial knowledge','সকালের দোয়া':'Morning supplication','সন্ধ্যার দোয়া':'Evening supplication','ইস্তিখারার দোয়া':'Istikhara supplication','বৃষ্টি হলে':'When it rains','বৃষ্টি শেষে':'After rainfall','অসুস্থ ব্যক্তিকে দেখতে গেলে':'When visiting a sick person'
 });
-function learnCard(x,i){const lang=localStorage.getItem('sajwa-lang')==='bn'?'bn':'en',bn=lang==='bn';const labels=bn?{pron:'বাংলা উচ্চারণ',meaning:'অর্থ',source:'সূত্র'}:{pron:'English pronunciation',meaning:'Meaning',source:'Source'};const title=bn?x[0]:((window.sajwaLearnTitleEn||{})[x[0]]||(sajwaTranslations.en||{})[x[0]]||x[0]),pronunciation=bn?x[3]:x[2],meaning=bn?x[5]:x[4];return '<article class="learn-dua"><h4>'+esc(title)+'</h4><div class="learn-ar" dir="rtl" lang="ar">'+x[1]+'</div><div class="pronunciation-label">'+labels.pron+'</div><div class="pronunciation">'+esc(pronunciation||'')+'</div><p><b>'+labels.meaning+': </b>'+esc(meaning||'')+'</p>'+(x[6]?'<small class="learn-source">'+labels.source+': '+esc(x[6])+'</small>':'')+'</article>'}
+function learnCard(x,i){const lang=localStorage.getItem('sajwa-lang')||'en',bn=lang==='bn';const labels=bn?{pron:'বাংলা উচ্চারণ',meaning:'অর্থ',source:'সূত্র'}:{pron:'English pronunciation',meaning:'Meaning',source:'Source'};const title=bn?x[0]:((window.sajwaLearnTitleEn||{})[x[0]]||(sajwaTranslations.en||{})[x[0]]||x[0]),pronunciation=bn?x[3]:x[2],meaning=bn?x[5]:x[4];const source=String(x[6]||'').replace(/সহিহ\s*(?:আল-)?বুখারি/g,'Sahih al-Bukhari').replace(/সহিহ\s*মুসলিম/g,'Sahih Muslim').replace(/সুনান\s*আবু\s*দাউদ/g,'Sunan Abu Dawud').replace(/জামে?\s*আত-?তিরমিজি/g,'Jami at-Tirmidhi').replace(/কুরআন/g,'Quran').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));return '<article class="learn-dua"><h4>'+esc(title)+'</h4><div class="learn-ar" dir="rtl" lang="ar">'+x[1]+'</div><div class="pronunciation-label">'+labels.pron+'</div><div class="pronunciation">'+esc(pronunciation||'')+'</div><p><b>'+labels.meaning+': </b>'+esc(meaning||'')+'</p>'+(x[6]?'<small class="learn-source">'+labels.source+': '+esc(bn?x[6]:source)+'</small>':'')+'</article>'}
 function showLearnTab(tab){
 window.sajwaLearnTab=tab;const box=$('learnContent');if(!box)return;
 const lang=localStorage.getItem('sajwa-lang')||'en',bn=lang==='bn',ar=lang==='ar';
@@ -2422,26 +2614,15 @@ function showHijri(){try{const d=new Date(),fmt=new Intl.DateTimeFormat('en-u-ca
 })();
 
 
-/* SAJWA language and motion hardening — English/Bangla only */
+/* SAJWA language support: one controller, no setLang overrides. */
 (function(){
-  const langSelect=document.getElementById('lang');
-  if(langSelect){
-    [...langSelect.options].forEach(o=>{if(o.value!=='en'&&o.value!=='bn')o.remove()});
-  }
-  // Build the reverse dictionary too: dynamic modules often render their Bengali
-  // source strings directly, so English mode must translate those back as well.
+  // Dynamic modules may render Bengali source strings directly; support the reverse
+  // lookup without replacing the app's single setLang implementation.
   const bnToEn={};
   Object.entries(sajwaTranslations.bn||{}).forEach(([en,bn])=>{
-    if(typeof bn==='string' && bn.trim() && bnToEn[bn]===undefined) bnToEn[bn]=en;
+    if(typeof bn==='string'&&bn.trim()&&bnToEn[bn]===undefined)bnToEn[bn]=en;
   });
   sajwaTranslations.en=Object.assign({},bnToEn,sajwaTranslations.en||{});
-  // Never translate Arabic-script source text or Arabic-labelled elements.
-  const previousTranslateNode=sajwaTranslateNode;
-  sajwaTranslateNode=function(node,lang){
-    if(node?.parentElement?.closest('[lang="ar"],.learn-ar,.ayah-ar,.dua-ar,.arabic,.daily-arabic'))return;
-    return previousTranslateNode(node,lang);
-  };
-  // Keep Arabic source text unchanged; render only the selected language's pronunciation and meaning.
   const style=document.createElement('style');
   style.id='sajwa-language-motion-fix';
   style.textContent=`
@@ -2453,28 +2634,6 @@ function showHijri(){try{const d=new Date(),fmt=new Intl.DateTimeFormat('en-u-ca
     @media(prefers-reduced-motion:reduce){.view.active{animation:none!important;will-change:auto}.feature,.book,.module-card,.prayer-cell,.smallbtn,.back{transition:none!important}}
   `;
   document.head.appendChild(style);
-  const previousSetLang=window.setLang||setLang;
-  window.setLang=function(value){
-    const next=value==='bn'?'bn':'en';
-    previousSetLang(next);
-    document.documentElement.lang=next;
-    document.documentElement.dir='ltr';
-    if(langSelect&&langSelect.value!==next)langSelect.value=next;
-    // Update only the two brand-name nodes. The base setLang already translates
-    // the page; a second full-document TreeWalker here caused avoidable UI jank.
-    const brandName=document.querySelector('header .brandname');
-    const introName=document.querySelector('#appIntro .intro-name');
-    const displayName=next==='bn'?'সাজওয়া':'SAJWA';
-    if(brandName)brandName.textContent=displayName;
-    if(introName)introName.textContent=displayName;
-  };
-  // The inline onchange handler resolves setLang at event time.
-  if(langSelect)langSelect.onchange=e=>window.setLang(e.target.value);
-  const current=(localStorage.getItem('sajwa-lang')||'en')==='bn'?'bn':'en';
-  try{localStorage.setItem('sajwa-lang',current)}catch(e){}
-  window.setLang(current);
-  window.__sajwaStartupReady=true;
-  if(window.__sajwaIntroWatchdog)clearTimeout(window.__sajwaIntroWatchdog);
 })();
 
 </script>
@@ -2528,7 +2687,7 @@ body.dark[data-theme] #quranView .mushaf-page-foot{color:var(--muted)!important}
     "Hadith Library":"হাদিস লাইব্রেরি","Explore the Prophetic tradition":"নবীজির সুন্নাহ সম্পর্কে জানুন",
     "THE SIX MAJOR COLLECTIONS":"ছয়টি প্রধান হাদিস সংকলন","Knowledge with its source.":"সূত্রসহ নির্ভরযোগ্য জ্ঞান।",
     "Choose a collection to browse. Every narration must retain its collection, book, hadith number and grading where supplied.":"পড়ার জন্য একটি সংকলন বেছে নিন। প্রতিটি বর্ণনার সঙ্গে সংকলন, গ্রন্থ, হাদিস নম্বর ও প্রযোজ্য ক্ষেত্রে মান উল্লেখ থাকতে হবে।",
-    "Loading verified collection index…":"যাচাইকৃত হাদিস সংকলনের সূচি লোড হচ্ছে…",
+    "Connecting to the multilingual Hadislam data service. If the service is unavailable, use the verified Sunnah.com collection link. We will not display unattributed or unverified narrations.":"বহুভাষিক Hadislam ডেটা সেবার সঙ্গে সংযোগ করা হচ্ছে। সেবাটি পাওয়া না গেলে যাচাইকৃত Sunnah.com সংকলনের লিংক ব্যবহার করুন। সূত্রহীন বা যাচাই না করা বর্ণনা দেখানো হবে না।",
     "Adhan On":"আজান চালু","Adhan Off":"আজান বন্ধ","Copy collection link":"সংকলনের লিংক কপি করুন",
     "Source-referenced collection":"সূত্র-উল্লেখসহ সংকলন","Dua & Azkar":"দোয়া ও আজকার",
     "Qur'anic supplications with verse references":"কুরআনের আয়াতের সূত্রসহ দোয়া",
@@ -2557,8 +2716,17 @@ body.dark[data-theme] #quranView .mushaf-page-foot{color:var(--muted)!important}
     "A precision-inspired brass navigation instrument":"নির্ভুল দিকনির্দেশনার জন্য তৈরি কম্পাস",
     "Live Qibla lock · The Kaaba marker and red pointer show the Qibla direction. Keep the phone flat for best accuracy.":"লাইভ কিবলা নির্দেশনা · কাবার চিহ্ন ও লাল সূচক কিবলার দিক দেখায়। নির্ভুলতার জন্য ফোন সমতল রাখুন।"
   });
-  Object.assign(sajwaTranslations.bn,bn);
-  Object.assign(sajwaTranslations.en,en);
+  // Rebuild the dictionaries defensively: a prior module may have left either
+  // language map unset during view initialization. Never pass a null target to
+  // Object.assign, which otherwise aborts the Quran view and all later startup.
+  sajwaTranslations.bn=Object.assign({},sajwaTranslations.bn||{},bn);
+  sajwaTranslations.en=Object.assign({},sajwaTranslations.en||{},en);
+  // Apply supplemental dictionaries after they are registered. The first setLang()
+  // runs earlier during startup, so persisted Bengali/Arabic would otherwise stay English
+  // on a cold launch until the user manually changes language again.
+  const activeLanguage=localStorage.getItem('sajwa-lang')||'en';
+  sajwaTranslateTree(document.body,activeLanguage);
+  if(typeof translateTasbeehControls==='function')translateTasbeehControls(activeLanguage);
   const sourceEnglish=value=>String(value||'')
     .replace(/সহিহ বুখারি/g,'Sahih al-Bukhari')
     .replace(/সহিহ মুসলিম/g,'Sahih Muslim')
@@ -2574,86 +2742,14 @@ body.dark[data-theme] #quranView .mushaf-page-foot{color:var(--muted)!important}
       return html.replace(esc(item[6]),esc(sourceEnglish(item[6])));
     };
   }
-  const qiblaBn = {
-    title:"কিবলা কম্পাস",
-    subtitle:"নির্ভুল দিকনির্দেশনার জন্য তৈরি কম্পাস",
-    bearing:"কিবলার দিক", heading:"ফোনের দিক",
-    status:"কম্পাস চালু করতে অবস্থানের অনুমতি চাইবে। ফোনটি সমতল রাখুন এবং চুম্বক ও ধাতব বস্তু থেকে দূরে রাখুন।",
-    start:"কম্পাস চালু করুন", stop:"বন্ধ করুন",
-    notice:"কম্পাসটি ফোনের ঘূর্ণন সেন্সর ও স্থানীয় চৌম্বক বিচ্যুতি সংশোধন ব্যবহার করে। সূচক স্থির না থাকলে ফোনটি ধীরে আটের মতো ঘোরান এবং নির্ভরযোগ্য মসজিদ বা মানচিত্রের দিকের সঙ্গে মিলিয়ে নিন।"
-  };
-  function applyQiblaLanguage(lang){
-    const root=document.getElementById('qiblaView');
-    if(!root)return;
-    const isBn=lang==='bn';
-    const put=(id,en,bn)=>{const el=document.getElementById(id);if(el)el.textContent=isBn?bn:en;};
-    put('qiblaBearingLabel','Qibla bearing',qiblaBn.bearing);
-    put('phoneHeadingLabel','Phone heading',qiblaBn.heading);
-    put('compassStatus','The compass will request your location and start automatically. Hold your phone flat and keep it away from magnets and metal objects.',qiblaBn.status);
-    put('startCompassBtn','Start compass',qiblaBn.start);
-    put('stopCompassBtn','Stop',qiblaBn.stop);
-    put('qiblaNotice',"The compass uses your phone's rotation sensor and local magnetic declination correction. If the needle is unstable, move the phone in a slow figure-eight and compare the direction with a trusted mosque or map.",qiblaBn.notice);
-    const heading=root.querySelector('.viewtop h2');
-    const subtitle=root.querySelector('.viewtop p');
-    if(heading)heading.textContent=isBn?qiblaBn.title:'Qibla Compass';
-    if(subtitle)subtitle.textContent=isBn?qiblaBn.subtitle:'A precision-inspired brass navigation instrument';
-    root.setAttribute('data-language',isBn?'bn':'en');
-  }
-  // Ignore deferred updates from an older language selection. Rapid taps used to
-  // let a stale animation-frame/timeout overwrite the latest Qibla translation.
-  let qiblaLanguageRevision=0;
-  function refreshQiblaLanguage(lang){
-    const revision=++qiblaLanguageRevision;
-    const applyLatest=()=>{
-      if(revision!==qiblaLanguageRevision)return;
-      const current=localStorage.getItem('sajwa-lang')||lang||'en';
-      applyQiblaLanguage(current);
-    };
-    applyLatest();
-    requestAnimationFrame(applyLatest);
-    setTimeout(applyLatest,30);
-  }
-  const originalSetLang=window.setLang;
-  if(typeof originalSetLang==='function'){
-    window.setLang=function(value){
-      const lang=['bn','en','ar'].includes(value)?value:'en';
-      originalSetLang(lang);
-      refreshQiblaLanguage(lang);
-    };
-  }
-  const originalOpenView=window.openView;
-  if(typeof originalOpenView==='function'){
-    window.openView=function(value){
-      const result=originalOpenView(value);
-      if(value==='qibla')refreshQiblaLanguage(localStorage.getItem('sajwa-lang')||'en');
-      return result;
-    };
-  }
-  const langSelect=document.getElementById('lang');
-  if(langSelect)langSelect.onchange=event=>window.setLang(event.target.value);
-  refreshQiblaLanguage(localStorage.getItem('sajwa-lang')||'en');
+
 })();
 </script>
 
 
-<style id="sajwa-prayer-light-active-visibility-fix">
-/* Upcoming prayer tile follows the selected SAJWA theme in light and dark modes. */
-#prayerDashboard #prayerGrid .prayer-cell.active{
-  background:radial-gradient(circle at 90% 0%,color-mix(in srgb,var(--sajwa-accent) 30%,transparent),transparent 44%),linear-gradient(145deg,var(--sajwa-dark-primary),var(--sajwa-primary) 60%,var(--sajwa-primary-2))!important;
-  border:1.5px solid var(--sajwa-accent)!important;
-  box-shadow:0 9px 22px var(--sajwa-glow),inset 0 1px 0 #ffffff55!important;
-}
-#prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-name,
-#prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-time{color:var(--sajwa-on-primary)!important}
-#prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-state{
-  background:color-mix(in srgb,var(--sajwa-accent) 30%,var(--sajwa-primary))!important;
-  color:var(--sajwa-on-primary)!important;
-}
-#prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-glyph{
-  background:color-mix(in srgb,var(--sajwa-accent) 24%,var(--sajwa-primary))!important;
-  color:var(--sajwa-accent-soft)!important;
-}
-</style>
+
+
+
 <style id="sajwa-smooth-motion-optimization">
 /* Lightweight transitions: avoid per-frame blur/filter work on mobile GPUs. */
 :root{--sa-motion-ease:cubic-bezier(.2,.7,.25,1)}
@@ -2670,23 +2766,77 @@ button{ -webkit-tap-highlight-color:transparent }
 </style>
 
 
-<style id="sajwa-adhan-theme-final-fix">
-/* Keep the Adhan toggle inside the active SAJWA palette in every state. */
-body[data-theme] .home-adhan-toggle,
-body[data-theme] .home-adhan-toggle.is-on,
-body[data-theme] .home-adhan-toggle:not(.is-on){
-  background:linear-gradient(135deg,var(--sajwa-primary),var(--sajwa-primary-2))!important;
-  color:var(--sajwa-on-primary)!important;
-  border:1px solid var(--sajwa-accent)!important;
-}
-body[data-theme] .home-adhan-toggle .home-adhan-state{
-  background:var(--sajwa-accent)!important;
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--sajwa-accent) 20%,transparent)!important;
-}
+<style id="sajwa-bengali-fasting-layout-v1">
+/* Keep the fasting panel balanced in Bengali and English without changing its content hierarchy. */
+#prayerDashboard .fasting-times{grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:clamp(7px,2.5vw,13px);padding:clamp(13px,3.5vw,18px);align-items:center}
+#prayerDashboard .fasting-title{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:9px;row-gap:4px;align-items:center;min-width:0}
+#prayerDashboard .fasting-title>span{grid-row:1 / span 2}
+#prayerDashboard .fasting-title strong{font-size:clamp(13px,3.6vw,16px);line-height:1.45;min-width:0;overflow-wrap:normal;word-break:normal}
+#prayerDashboard .fasting-title small{grid-column:2;margin:0;font-size:clamp(10px,2.8vw,12px);line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+#prayerDashboard .fasting-time-item{gap:clamp(6px,2vw,10px);min-width:0}
+#prayerDashboard .fasting-time-item small{font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif;font-size:clamp(10px,2.8vw,12px);letter-spacing:0;line-height:1.5;white-space:normal;overflow-wrap:normal;word-break:normal}
+#prayerDashboard .fasting-time-item strong{font-size:clamp(15px,4vw,18px);white-space:nowrap}
+#prayerDashboard .fasting-symbol{width:clamp(30px,8vw,38px);height:clamp(30px,8vw,38px);flex-basis:clamp(30px,8vw,38px)}
+#prayerDashboard .fasting-divider{height:44px}
+#prayerDashboard .prayer-footnote{font-size:clamp(11px,3vw,13px)!important;line-height:1.75!important;overflow-wrap:anywhere}
+html[lang="bn"] #prayerDashboard .fasting-times{font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif}
+html[lang="bn"] #prayerDashboard .fasting-title strong{font-size:clamp(14px,3.8vw,17px)}
+@media(max-width:380px){#prayerDashboard .fasting-times{gap:7px;padding:12px 9px}#prayerDashboard .fasting-time-item{gap:5px}#prayerDashboard .fasting-time-item small{font-size:10px}}
 </style>
+<script id="sajwa-prayer-localization-v2">
+(function(){
+ const copy={
+  en:{fastTitle:'Fasting times',fastHint:'Daily · based on local prayer times',sehri:'SEHRI ENDS · FAJR',iftar:'IFTAR · MAGHRIB',daily:'Refreshes every 5 minutes · Ayah & Hadith meanings',status:p=>'Method: '+p.method+' · Asr: '+p.madhab+'. '+(p.alarmsScheduled?'Automatic Adhan alarms scheduled for the next 7 days.':'Prayer times calculated. Enable exact alarms for automatic Adhan.')+' Sehri ends at Fajr; Iftar begins at Maghrib. Confirm local mosque timetable.'},
+  bn:{fastTitle:'সেহরি ও ইফতারের সময়',fastHint:'প্রতিদিন · স্থানীয় নামাজের সময় অনুযায়ী',sehri:'সেহরির শেষ সময় · ফজর',iftar:'ইফতারের সময় · মাগরিব',daily:'প্রতি ৫ মিনিটে হালনাগাদ · আয়াত ও হাদিসের অর্থ',status:p=>'হিসাব পদ্ধতি: '+p.method+' · আসর: '+p.madhab+'. '+(p.alarmsScheduled?'পরবর্তী ৭ দিনের আজানের অ্যালার্ম নির্ধারিত হয়েছে।':'নামাজের সময় হিসাব করা হয়েছে। স্বয়ংক্রিয় আজানের জন্য Exact Alarm অনুমতি দিন।')+' সেহরির শেষ সময় ফজরে; ইফতার শুরু মাগরিবে। স্থানীয় মসজিদের সময়সূচি মিলিয়ে নিন।'},
+  ar:{fastTitle:'مواقيت السحور والإفطار',fastHint:'يومياً · حسب مواقيت الصلاة المحلية',sehri:'نهاية السحور · الفجر',iftar:'الإفطار · المغرب',daily:'يتجدد كل ٥ دقائق · معاني الآيات والأحاديث',status:p=>'طريقة الحساب: '+p.method+' · العصر: '+p.madhab+'. '+(p.alarmsScheduled?'تمت جدولة أذان الأيام السبعة القادمة.':'تم حساب مواقيت الصلاة. فعّل التنبيهات الدقيقة للأذان التلقائي.')+' ينتهي السحور عند الفجر ويبدأ الإفطار عند المغرب. يرجى مراجعة توقيت المسجد المحلي.'}
+ };
+ function apply(){
+  const lang=document.documentElement.lang, t=copy[lang]||copy.en;
+  const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+  put('fastingTimesTitle',t.fastTitle);put('fastingTimesHint',t.fastHint);
+  put('sehriLabel',t.sehri);put('iftarLabel',t.iftar);
+  const daily=document.querySelector('.daily-next');if(daily)daily.textContent=t.daily;
+  const p=window.prayerData;
+  if(p)put('prayerStatus',t.status(p));
+ }
+ window.addEventListener('sajwa:languagechange',apply);
+ window.addEventListener('sajwa:prayerdata',apply);
+ apply();
+})();
+</script>
 
-<style id="sajwa-responsive-prayer-and-qibla-polish">
-/* Keep compact prayer cards readable instead of breaking names mid-word. */
+
+
+
+
+
+<script id="sajwa-brand-language-and-contrast-v1">
+(function(){
+'use strict';
+const brandCopy={en:{name:'SAJWA',tag:'FIND PEACE IN WORSHIP'},bn:{name:'সাজওয়া',tag:'ইবাদতে খুঁজে নিন প্রশান্তি'},ar:{name:'سجوى',tag:'اعثر على السكينة في العبادة'}};
+function paintBrand(){
+ const lang=['bn','ar'].includes(document.documentElement.lang)?document.documentElement.lang:'en',copy=brandCopy[lang];
+ document.querySelectorAll('.brandname,.intro-name').forEach(el=>{el.textContent=copy.name;el.setAttribute('lang',lang);el.dir=lang==='ar'?'rtl':'ltr'});
+ document.querySelectorAll('.brandtag,.intro-tag').forEach(el=>{el.textContent=copy.tag;el.setAttribute('lang',lang);el.dir=lang==='ar'?'rtl':'ltr'});
+ document.title=lang==='bn'?'সাজওয়া — ইবাদতে প্রশান্তি':lang==='ar'?'سجوى — السكينة في العبادة':'SAJWA — Find Peace in Worship';
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta){const color=getComputedStyle(document.body).getPropertyValue('--sajwa-primary').trim();meta.content=color||'#74364f'}
+}
+window.addEventListener('sajwa:languagechange',paintBrand);window.addEventListener('pageshow',paintBrand);document.addEventListener('DOMContentLoaded',paintBrand);
+new MutationObserver(paintBrand).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-theme']});
+window.sajwaContrastAudit=function(){
+ const rgb=s=>(s.match(/[0-9.]+/g)||[]).slice(0,3).map(Number);
+ const lum=a=>{const x=a.map(v=>v/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*x[0]+.7152*x[1]+.0722*x[2]};
+ const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+ const css=getComputedStyle(document.body),result={theme:document.body.dataset.theme||'emerald',mode:document.body.classList.contains('dark')?'dark':'light',bodyTextBackground:ratio(rgb(css.color),rgb(css.backgroundColor)).toFixed(2),minimum:'4.5:1 normal text'};
+ window.__sajwaContrastAudit=result;return result;
+};
+paintBrand();
+})();
+</script>
+
+
+<style id="sajwa-clean-responsive-fixes">
+/* Focused layout rules: prevent prayer names breaking mid-word on narrow phones. */
 #prayerDashboard #prayerGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2vw,11px)}
 #prayerDashboard #prayerGrid .prayer-cell{min-width:0;padding:clamp(10px,2.8vw,14px) clamp(7px,2vw,11px)}
 #prayerDashboard #prayerGrid .prayer-cell-top{min-width:0;gap:4px}
@@ -2700,44 +2850,147 @@ body[data-theme] .home-adhan-toggle .home-adhan-state{
 @media(max-width:350px){#prayerDashboard #prayerGrid .prayer-cell-glyph{display:none}#prayerDashboard #prayerGrid .prayer-cell-name{font-size:11px!important}}
 </style>
 
-<style id="sajwa-prayer-active-light-contrast-root-fix">
-/*
- * Root fix for the light-theme upcoming-prayer tile.
- * Older global rules target every span inside .prayer-cell and later
- * theme patches compete with those selectors. Scope the final state to
- * the active card and explicitly style each semantic child.
- */
-body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active{
-  color:#fff8e8!important;
-  background:linear-gradient(145deg,#0b4938 0%,#11634b 58%,#16765a 100%)!important;
-  border:1.5px solid #d7b46b!important;
+<style id="sajwa-prayer-dashboard-clean-v3">
+/* One final, compact layout contract for the home prayer panel. */
+#prayerDashboard{padding:clamp(14px,3.8vw,20px)!important;border-radius:22px!important;display:flex;flex-direction:column;gap:0}
+#prayerDashboard .prayer-dash-head{align-items:center;gap:10px;margin-bottom:13px}
+#prayerDashboard .prayer-dash-head h2{font-size:clamp(19px,4.8vw,23px)!important;line-height:1.25}
+#prayerDashboard .prayer-meta{display:flex;flex-wrap:wrap;gap:5px 8px;font-size:11px;line-height:1.45}
+#prayerDashboard .prayer-location-btn{min-height:38px!important;padding:8px 11px!important;font-size:12px!important;white-space:nowrap}
+#prayerDashboard .prayer-next-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:15px 16px 13px!important;border-radius:17px!important;margin:0 0 14px!important}
+#prayerDashboard .prayer-next-copy,#prayerDashboard .prayer-count-wrap{min-width:0}
+#prayerDashboard .prayer-next-copy strong{font-size:clamp(21px,5.8vw,28px)!important;line-height:1.2}
+#prayerDashboard .prayer-count-wrap{text-align:right}
+#prayerDashboard .prayer-count-wrap strong{font-size:clamp(17px,4.6vw,22px)!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+#prayerDashboard .prayer-progress{position:absolute!important;left:12px!important;right:12px!important;bottom:11px!important;width:auto!important;max-width:none!important;box-sizing:border-box!important;grid-column:auto!important;margin:0!important}
+#prayerDashboard .prayer-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 1px 9px!important}
+#prayerDashboard .prayer-list-head strong{font-size:13px!important}
+#prayerDashboard .prayer-list-head span{font-size:10px!important;white-space:nowrap}
+#prayerDashboard #prayerGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:0!important}
+#prayerDashboard #prayerGrid .prayer-cell{min-height:88px!important;padding:10px 9px!important;border-radius:14px!important;justify-content:flex-start!important;gap:0!important}
+#prayerDashboard #prayerGrid .prayer-cell-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#prayerDashboard #prayerGrid .prayer-cell-name{font-size:clamp(11px,3.1vw,14px)!important;line-height:1.3!important;white-space:nowrap!important}
+#prayerDashboard #prayerGrid .prayer-cell-glyph{width:22px!important;height:22px!important;flex-basis:22px!important;font-size:12px!important}
+#prayerDashboard #prayerGrid .prayer-cell-time{font-size:clamp(13px,3.7vw,16px)!important;margin-top:8px!important;line-height:1.2!important;white-space:nowrap}
+#prayerDashboard #prayerGrid .prayer-cell-state{font-size:8px!important;margin-top:6px!important;line-height:1.2!important;padding:3px 6px!important}
+#prayerDashboard .fasting-times{margin-top:12px!important;padding:12px!important;border-radius:15px!important;gap:9px!important}
+#prayerDashboard .fasting-title{margin-bottom:2px}
+#prayerDashboard .fasting-time-item{gap:7px!important}
+#prayerDashboard .fasting-time-item small{font-size:10px!important;line-height:1.35!important}
+#prayerDashboard .fasting-time-item strong{font-size:15px!important}
+#prayerDashboard .prayer-footnote{margin-top:9px!important;font-size:10px!important;line-height:1.55!important}
+html[lang="bn"] #prayerDashboard,html[lang="bn"] #prayerDashboard button{font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif}
+html[lang="ar"] #prayerDashboard{direction:rtl}
+html[lang="ar"] #prayerDashboard .prayer-count-wrap{text-align:left}
+@media(max-width:360px){#prayerDashboard{padding:12px!important}#prayerDashboard .prayer-next-card{padding:12px!important;gap:7px}#prayerDashboard #prayerGrid{gap:6px!important}#prayerDashboard #prayerGrid .prayer-cell{padding:9px 7px!important;min-height:82px!important}#prayerDashboard #prayerGrid .prayer-cell-glyph{display:none!important}#prayerDashboard .fasting-times{padding:10px 8px!important}}
+@media(prefers-reduced-motion:reduce){#prayerDashboard *{transition:none!important}}
+</style>
+</body></html>
+
+<style id="sajwa-prayer-next-card-contrast-fix">
+/* Keep the upcoming prayer tile highlighted above the general themed tile rules. */
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.active,
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.current,
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.next{
+ background:linear-gradient(145deg,var(--sajwa-primary-2),var(--sajwa-primary))!important;
+ border-color:var(--sajwa-accent)!important;
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--sajwa-accent) 22%,transparent),0 8px 18px var(--sajwa-glow)!important;
 }
-body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-top{
-  display:flex!important;visibility:visible!important;opacity:1!important;
-}
-body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-name,
-body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-time{
-  display:block!important;visibility:visible!important;opacity:1!important;
-  color:#fffaf0!important;-webkit-text-fill-color:#fffaf0!important;
-}
-body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-glyph{
-  display:grid!important;visibility:visible!important;opacity:1!important;
-  color:#f6e5b6!important;-webkit-text-fill-color:#f6e5b6!important;
-  background:rgba(215,180,107,.22)!important;
-  border:1px solid rgba(246,229,182,.48)!important;
-}
-body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell.active .prayer-cell-state{
-  display:inline-flex!important;visibility:visible!important;opacity:1!important;
-  color:#17382d!important;-webkit-text-fill-color:#17382d!important;
-  background:#d7b46b!important;
-}
-/* Keep the non-active cards readable after any theme/language re-render. */
-body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell:not(.active) .prayer-cell-name{
-  color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;
-}
-body:not(.dark) #prayerDashboard #prayerGrid .prayer-cell:not(.active) .prayer-cell-time{
-  color:var(--sajwa-primary)!important;-webkit-text-fill-color:var(--sajwa-primary)!important;
-}
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.active :is(.prayer-cell-name,.prayer-cell-time,.prayer-cell-state,.prayer-cell-glyph),
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.current :is(.prayer-cell-name,.prayer-cell-time,.prayer-cell-state,.prayer-cell-glyph),
+body[data-theme] #prayerDashboard #prayerGrid .prayer-cell.next :is(.prayer-cell-name,.prayer-cell-time,.prayer-cell-state,.prayer-cell-glyph){color:var(--sajwa-on-primary)!important}
 </style>
 
-</body></html>
+<style>
+/* Daily reflection card: compact height only; no other home cards changed. */
+.daily-reflection{min-height:0!important;padding:13px 15px!important;gap:8px!important}
+.daily-reflection:before{inset:6px!important;border-radius:15px!important}
+.daily-reflection-copy{width:100%;max-width:none!important}
+.daily-arabic{font-size:23px!important;line-height:1.65!important;margin:5px 0!important}
+.daily-meaning{font-size:14px!important;line-height:1.65!important;margin:5px 0 3px!important}
+.daily-reference{margin-top:4px!important}
+.daily-next{margin-top:3px!important}
+@media(max-width:760px){.daily-reflection{padding:12px 13px!important}.daily-arabic{font-size:21px!important;line-height:1.6!important}.daily-meaning{font-size:13px!important;line-height:1.65!important}}
+</style>
+
+
+<style id="sajwa-theme-spectrum-contrast">
+/* Coordinated multi-tone palettes for every theme, including the previously incomplete Pink palette. */
+body[data-theme="emerald"]{--forest:#0b3b2d;--forest2:#1d6549;--gold:#c5a66c;--gold2:#eadbb8;--paper:#f4f7f1;--surface:#fffefa;--ink:#1b3028;--muted:#64776d;--line:#dce5dc;--soft:#e7efe8;--sajwa-primary:#0b3b2d;--sajwa-primary-2:#1d6549;--sajwa-accent:#c5a66c;--sajwa-accent-soft:#eadbb8;--sajwa-accent-2:#7fb39a;--sajwa-tint:#e7efe8;--sajwa-card:#fffefa;--sajwa-card-2:#f3f6f1;--sajwa-outline:#dce5dc;--sajwa-dark-primary:#09291f;--sajwa-glow:rgba(11,59,45,.18)}
+body[data-theme="ocean"]{--forest:#123d55;--forest2:#23768a;--gold:#79b8c5;--gold2:#d2edf0;--paper:#f1f7f8;--surface:#fbfeff;--ink:#1c3440;--muted:#657f89;--line:#d4e5e9;--soft:#e5f1f4;--sajwa-primary:#123d55;--sajwa-primary-2:#23768a;--sajwa-accent:#79b8c5;--sajwa-accent-soft:#d2edf0;--sajwa-accent-2:#d49c72;--sajwa-tint:#e5f1f4;--sajwa-card:#fbfeff;--sajwa-card-2:#edf6f8;--sajwa-outline:#d4e5e9;--sajwa-dark-primary:#0b2636;--sajwa-glow:rgba(18,61,85,.18)}
+body[data-theme="midnight"]{--forest:#202d4a;--forest2:#465e8d;--gold:#aab9e4;--gold2:#dce4ff;--paper:#f1f3fa;--surface:#fcfcff;--ink:#252d43;--muted:#69758f;--line:#dce1ef;--soft:#e9edf8;--sajwa-primary:#202d4a;--sajwa-primary-2:#465e8d;--sajwa-accent:#aab9e4;--sajwa-accent-soft:#dce4ff;--sajwa-accent-2:#d6b17e;--sajwa-tint:#e9edf8;--sajwa-card:#fcfcff;--sajwa-card-2:#f0f2fa;--sajwa-outline:#dce1ef;--sajwa-dark-primary:#111827;--sajwa-glow:rgba(32,45,74,.2)}
+body[data-theme="royal"]{--forest:#49345f;--forest2:#765591;--gold:#b79bd0;--gold2:#eadcf5;--paper:#f7f3fa;--surface:#fffefe;--ink:#352a40;--muted:#796b86;--line:#e6ddec;--soft:#f0eaf5;--sajwa-primary:#49345f;--sajwa-primary-2:#765591;--sajwa-accent:#b79bd0;--sajwa-accent-soft:#eadcf5;--sajwa-accent-2:#d6a66f;--sajwa-tint:#f0eaf5;--sajwa-card:#fffefe;--sajwa-card-2:#f7f1fa;--sajwa-outline:#e6ddec;--sajwa-dark-primary:#21182d;--sajwa-glow:rgba(73,52,95,.18)}
+body[data-theme="rose"]{--forest:#663b4b;--forest2:#a45d70;--gold:#c78b92;--gold2:#f1d5d9;--paper:#faf3f3;--surface:#fffdfd;--ink:#432d35;--muted:#846b73;--line:#eddddf;--soft:#f6e9eb;--sajwa-primary:#663b4b;--sajwa-primary-2:#a45d70;--sajwa-accent:#c78b92;--sajwa-accent-soft:#f1d5d9;--sajwa-accent-2:#c8a56c;--sajwa-tint:#f6e9eb;--sajwa-card:#fffdfd;--sajwa-card-2:#fbf1f2;--sajwa-outline:#eddddf;--sajwa-dark-primary:#291a20;--sajwa-glow:rgba(102,59,75,.18)}
+body[data-theme="pink"]{--forest:#713d5a;--forest2:#b45e89;--gold:#d89bb8;--gold2:#f7dce9;--paper:#fff3f8;--surface:#fffafd;--ink:#482b3b;--muted:#8d6d7e;--line:#efdce6;--soft:#f9eaf1;--sajwa-primary:#713d5a;--sajwa-primary-2:#b45e89;--sajwa-accent:#d89bb8;--sajwa-accent-soft:#f7dce9;--sajwa-accent-2:#d7b36e;--sajwa-tint:#f9eaf1;--sajwa-card:#fffafd;--sajwa-card-2:#fff1f7;--sajwa-outline:#efdce6;--sajwa-dark-primary:#2d1725;--sajwa-glow:rgba(113,61,90,.18)}
+body[data-theme="sand"]{--forest:#69543b;--forest2:#98764c;--gold:#bd9a68;--gold2:#f0dfc1;--paper:#f7f3eb;--surface:#fffdf8;--ink:#40372c;--muted:#807363;--line:#e8dece;--soft:#f0e8db;--sajwa-primary:#69543b;--sajwa-primary-2:#98764c;--sajwa-accent:#bd9a68;--sajwa-accent-soft:#f0dfc1;--sajwa-accent-2:#8d9c76;--sajwa-tint:#f0e8db;--sajwa-card:#fffdf8;--sajwa-card-2:#f7f1e7;--sajwa-outline:#e8dece;--sajwa-dark-primary:#292218;--sajwa-glow:rgba(105,84,59,.18)}
+body[data-theme]{background-color:var(--paper)!important;background-image:radial-gradient(ellipse at 4% 0%,color-mix(in srgb,var(--sajwa-accent) 13%,transparent),transparent 35%),radial-gradient(ellipse at 96% 22%,color-mix(in srgb,var(--sajwa-accent-2) 10%,transparent),transparent 30%)!important;color:var(--ink)}
+body[data-theme] :is(.feature,.feature-card,.settings-section,.settings-action,.module-card,.content-card,.hadith-card,.quran-card){background:linear-gradient(145deg,var(--sajwa-card),var(--sajwa-card-2))!important;border-color:var(--sajwa-outline)!important;box-shadow:0 9px 26px var(--sajwa-glow),inset 0 1px 0 #ffffff55!important}
+body[data-theme] :is(.feature-icon,.feature .art,.prayer-cell-glyph){background:linear-gradient(145deg,var(--sajwa-primary-2),var(--sajwa-primary))!important;color:var(--sajwa-on-primary)!important;border-color:var(--sajwa-accent)!important}
+body[data-theme] :is(.chip,.tag,.badge,.learn-chip,.pronunciation){background:linear-gradient(120deg,var(--sajwa-tint),var(--sajwa-card-2))!important;color:var(--sajwa-primary-2)!important;border:1px solid var(--sajwa-outline)!important}
+body[data-theme] :is(.primary,.cta,.action-primary){background:linear-gradient(120deg,var(--sajwa-primary-2),var(--sajwa-primary))!important;color:var(--sajwa-on-primary)!important;border-color:var(--sajwa-accent)!important}
+.theme-pink{background:linear-gradient(120deg,#54243f,#b45e89 52%,#e6b4ca)!important}
+.theme-pink i:first-child{background:#713d5a!important}.theme-pink i:nth-child(2){background:#d7b36e!important}.theme-pink i:nth-child(3){background:#f7dce9!important}
+.theme-ocean i:nth-child(2),.theme-midnight i:nth-child(2),.theme-royal i:nth-child(2),.theme-rose i:nth-child(2){background:#d6b17e!important}
+body.dark{color:var(--ink)!important;background-color:var(--paper)!important;color-scheme:dark}
+body.dark :is(.muted,.hint,.subtitle,.description,.secondary-text,.helper-text,.meta,.caption,.small,.prayer-footnote,.settings-inline-row small,.settings-control small){color:var(--muted)!important;opacity:1!important}
+body.dark :is(.feature,.feature-card,.settings-section,.settings-action,.module-card,.content-card,.hadith-card,.quran-card,.daily,.daily-reflection,.learn-note,.learn-intro,.learn-step,.notice,.settings-privacy-note,.settings-preview-btn,.surahrow,.book,.mushaf-page){color:var(--ink)!important;background:linear-gradient(145deg,var(--surface),var(--soft))!important;border-color:var(--line)!important}
+body.dark :is(.feature,.feature-card,.settings-section,.settings-action,.module-card,.content-card,.hadith-card,.quran-card,.daily,.daily-reflection,.learn-note,.learn-intro,.learn-step,.notice,.settings-privacy-note,.settings-preview-btn,.surahrow,.book,.mushaf-page) :is(h1,h2,h3,h4,p,span,b,strong,label,small,li,div){color:inherit}
+body.dark :is(input,select,textarea,.field,.search,.settings-select,.tasbeeh-select,.readerbar select){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+body.dark input::placeholder,body.dark textarea::placeholder{color:var(--muted)!important;opacity:1!important}
+body.dark :is(.theme-choice,.settings-control,.settings-inline-row){color:var(--ink)!important}
+body.dark :is(.theme-choice small,.settings-inline-row small,.settings-control small){color:var(--muted)!important}
+body.dark :is(.bottomnav button,.iconbtn,.headtools select){color:var(--sajwa-on-primary)!important}
+body.dark :is(.hero,.settings-hero,.compass-wrap,.tasbeeh-shell,.bead-inner,.prayer-next-card,.prayer-cell.active){color:var(--sajwa-on-primary)!important}
+body.dark :is(.hero,.settings-hero,.compass-wrap,.tasbeeh-shell,.bead-inner,.prayer-next-card,.prayer-cell.active) :is(h1,h2,h3,h4,p,span,b,strong,label,small){color:inherit!important}
+body.dark :is(.prayer-cell:not(.active),.prayer-cell:not(.active) :is(span,b,strong),.prayer-list-head,.fasting-times,.fasting-time-item){color:var(--ink)!important}
+body.dark :is(.prayer-cell:not(.active) .prayer-cell-time,.prayer-cell:not(.active) .prayer-cell-name){opacity:1!important}
+body.dark a:not(.primary):not(.cta){color:var(--sajwa-accent-soft)}
+body.dark hr,body.dark .divider{border-color:var(--line)!important}
+</style>
+
+
+<style id="sajwa-build292-focused-day-visibility">
+/* Light-mode only: make the disabled home Adhan control readable on pale hero surfaces. */
+body:not(.dark) .home-adhan-toggle:not(.is-on){
+  color:#173b49!important;
+  background:linear-gradient(135deg,#e8f5f7,#cfe7ec)!important;
+  border:1px solid #78b8c5!important;
+  text-shadow:none!important;
+  box-shadow:inset 0 1px #ffffffd9,0 4px 12px #123d551c!important;
+  opacity:1!important;
+}
+body:not(.dark) .home-adhan-toggle:not(.is-on) .home-adhan-label,
+body:not(.dark) .home-adhan-toggle:not(.is-on) .home-adhan-icon{color:#173b49!important;opacity:1!important}
+body:not(.dark) .home-adhan-toggle:not(.is-on) .home-adhan-state{background:#6d8992!important;box-shadow:0 0 0 3px #6d899226!important}
+/* Daily reflection heading and Arabic/reference text must remain legible in day mode. */
+body:not(.dark) #dailyReflection #dailyKind{color:#557b80!important;opacity:1!important;font-weight:800!important}
+body:not(.dark) #dailyReflection .daily-arabic{color:#176b78!important;opacity:1!important}
+body:not(.dark) #dailyReflection .daily-meaning{color:#405b62!important;opacity:1!important}
+body:not(.dark) #dailyReflection .daily-reference{color:#82663b!important;opacity:1!important}
+body:not(.dark) #dailyReflection .daily-next{color:#5e7478!important;opacity:1!important}
+</style>
+<script id="sajwa-build292-focused-language-sync">
+(function(){
+ 'use strict';
+ function refreshHomeLanguage(){
+  const lang=localStorage.getItem('sajwa-lang')||document.documentElement.lang||'en';
+  const kind=document.getElementById('dailyKind');
+  if(kind){
+   const raw=kind.textContent||'';
+   const isHadith=/HADITH|হাদিস|حديث/i.test(raw);
+   const labels={
+    en:isHadith?'HADITH · AUTHENTIC NARRATION':'QURAN · VERSE',
+    bn:isHadith?'হাদিস · নির্ভরযোগ্য বর্ণনা':'কুরআন · আয়াত',
+    ar:isHadith?'حديث · رواية صحيحة':'القرآن · آية'
+   };
+   kind.textContent=labels[lang]||labels.en;
+   kind.setAttribute('lang',lang);
+  }
+  if(typeof window.syncHomeAdhanToggle==='function')window.syncHomeAdhanToggle();
+ }
+ window.addEventListener('sajwa:languagechange',refreshHomeLanguage);
+ window.addEventListener('pageshow',refreshHomeLanguage);
+ document.addEventListener('DOMContentLoaded',refreshHomeLanguage);
+ refreshHomeLanguage();
+})();
+</script>
