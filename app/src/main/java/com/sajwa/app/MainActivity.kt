@@ -355,6 +355,20 @@ class MainActivity : Activity() {
         } catch (_: Exception) { }
     }
 
+    private fun requestAdhanSoundPolicyAccessOnce() {
+        if (Build.VERSION.SDK_INT < 23) return
+        val alarms = getSystemService(ALARM_SERVICE) as AlarmManager
+        if (Build.VERSION.SDK_INT >= 31 && !alarms.canScheduleExactAlarms()) return
+        val notifications = getSystemService(android.app.NotificationManager::class.java) ?: return
+        if (notifications.isNotificationPolicyAccessGranted) return
+        val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
+        if (prefs.getBoolean("adhan_sound_policy_prompted", false)) return
+        prefs.edit().putBoolean("adhan_sound_policy_prompted", true).apply()
+        try {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        } catch (_: Exception) { }
+    }
+
     private fun fetchLocation() {
         try {
             val fine = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -519,6 +533,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        requestAdhanSoundPolicyAccessOnce()
         if (Build.VERSION.SDK_INT >= 31) {
             val alarms = getSystemService(ALARM_SERVICE) as AlarmManager
             if (alarms.canScheduleExactAlarms()) PrayerAlarmScheduler.rescheduleFromSavedLocation(this)
