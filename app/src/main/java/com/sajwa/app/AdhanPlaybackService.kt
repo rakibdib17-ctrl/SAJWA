@@ -102,10 +102,27 @@ class AdhanPlaybackService : Service() {
                 .setAudioAttributes(attrs)
                 .setAcceptsDelayedFocusGain(false)
                 .setOnAudioFocusChangeListener { change ->
-                    if (change == AudioManager.AUDIOFOCUS_LOSS ||
-                        change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT ||
-                        change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
-                        try { if (player?.isPlaying == true) player?.pause() } catch (_: Exception) { }
+                    when (change) {
+                        AudioManager.AUDIOFOCUS_LOSS,
+                        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
+                        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                            try {
+                                if (player?.isPlaying == true) {
+                                    player?.pause()
+                                    getSharedPreferences("sajwa_adhan_audio", MODE_PRIVATE)
+                                        .edit().putBoolean("paused_for_audio_focus", true).apply()
+                                }
+                            } catch (_: Exception) { }
+                        }
+                        AudioManager.AUDIOFOCUS_GAIN -> {
+                            val prefs = getSharedPreferences("sajwa_adhan_audio", MODE_PRIVATE)
+                            if (prefs.getBoolean("paused_for_audio_focus", false)) {
+                                try {
+                                    player?.start()
+                                    prefs.edit().putBoolean("paused_for_audio_focus", false).apply()
+                                } catch (_: Exception) { }
+                            }
+                        }
                     }
                 }
                 .build()
