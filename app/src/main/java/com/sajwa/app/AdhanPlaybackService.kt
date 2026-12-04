@@ -65,17 +65,22 @@ class AdhanPlaybackService : Service() {
             acquireAudioFocus()
             silenceNotificationsIfAllowed()
             val audioResource = if (prayer.equals("Fajr", ignoreCase = true)) R.raw.adhan_fajr else R.raw.adhan
-            player = MediaPlayer.create(this, audioResource)?.apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                setOnCompletionListener { finishAfterGracePeriod() }
-                setOnErrorListener { _, _, _ -> finishAfterGracePeriod(); true }
-                start()
-            } ?: run { finishAfterGracePeriod(); null }
+            // Set alarm usage before prepare/start so Android uses alarm routing.
+            val afd = resources.openRawResourceFd(audioResource)
+            val adhanPlayer = MediaPlayer()
+            adhanPlayer.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            adhanPlayer.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            afd.close()
+            adhanPlayer.setOnCompletionListener { finishAfterGracePeriod() }
+            adhanPlayer.setOnErrorListener { _, _, _ -> finishAfterGracePeriod(); true }
+            adhanPlayer.prepare()
+            player = adhanPlayer
+            adhanPlayer.start()
         } catch (_: Exception) {
             finishAfterGracePeriod()
         }
@@ -93,7 +98,13 @@ class AdhanPlaybackService : Service() {
             focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
                 .setAudioAttributes(attrs)
                 .setAcceptsDelayedFocusGain(false)
-                .setOnAudioFocusChangeListener { }
+                .setOnAudioFocusChangeListener { change ->
+                    if (change == AudioManager.AUDIOFOCUS_LOSS ||
+                        change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT ||
+                        change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+                        try { if (player?.isPlaying == true) player?.pause() } catch (_: Exception) { }
+                    }
+                }
                 .build()
             audioManager?.requestAudioFocus(focusRequest!!)
         } else {
