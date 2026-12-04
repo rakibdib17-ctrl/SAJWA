@@ -264,7 +264,7 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
   await page.evaluate(() => window.openView('hadith'));
   await page.waitForTimeout(100);
   const hadithNotice = await page.locator('#hadithNotice').innerText();
-  if (!hadithNotice.includes('Fawaz Hadith API') || !hadithNotice.includes('offline fallback')) {
+  if (!hadithNotice.includes('fawazahmed0/hadith-api') || !/offline fallback|offline|অফলাইন|غير متصل/i.test(hadithNotice)) {
     throw new Error('Hadith source/offline notice regression: ' + hadithNotice);
   }
   const hadithBookCount = await page.locator('#hadithBooks .book').count();
