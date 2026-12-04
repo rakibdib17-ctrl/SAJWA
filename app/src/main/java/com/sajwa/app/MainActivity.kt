@@ -497,6 +497,8 @@ class MainActivity : Activity() {
 
     private fun publishError(message: String) {
         runOnUiThread { webView.evaluateJavascript("window.onSajwaPrayerError && window.onSajwaPrayerError(" + JSONObject.quote(message) + ")", null) }
+    }
+
     private fun beginFirstRunSetupOrRefresh() {
         val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
         val locationGranted =
