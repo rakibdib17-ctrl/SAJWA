@@ -200,6 +200,15 @@ class MainActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 super.onPageFinished(view, url)
+                if (url.startsWith("https://appassets.androidplatform.net/assets/index.html")) {
+                    // Android WebView may restore stale select values after state
+                    // restoration. Always re-sync both language controls from the
+                    // persistent app-language preference once the page is ready.
+                    view.evaluateJavascript(
+                        "(function(){var v=localStorage.getItem('sajwa-lang')||'en';if(!['en','bn','ar'].includes(v))v='en';if(typeof syncSajwaLanguageSelectors==='function')syncSajwaLanguageSelectors(v);if(typeof setLang==='function')setLang(v,true);})()",
+                        null
+                    )
+                }
                 view.postDelayed({ beginFirstRunSetupOrRefresh() }, 180)
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -253,6 +262,17 @@ class MainActivity : Activity() {
                 if (::rootLayout.isInitialized) rootLayout.setBackgroundColor(parsed)
             }
         }
+        @JavascriptInterface fun openQuranPdf(language: String, forest: String, gold: String, paper: String, darkMode: Boolean) {
+            runOnUiThread {
+                val intent = Intent(this@MainActivity, BookReaderActivity::class.java)
+                    .putExtra("reader_lang", language)
+                    .putExtra("reader_forest", forest)
+                    .putExtra("reader_gold", gold)
+                    .putExtra("reader_paper", paper)
+                    .putExtra("reader_dark", darkMode)
+                startActivity(intent)
+            }
+        }
         @JavascriptInterface fun getDiagnostics(): String {
             val fine = ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             val coarse = ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -280,6 +300,14 @@ class MainActivity : Activity() {
                 catch (_: Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
             }
         }
+        @JavascriptInterface fun openAdhanSilenceSettings() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 23) {
+                    try { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+                    catch (_: Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+                }
+            }
+        }
         @JavascriptInterface fun requestExactAlarmAccess(): Boolean {
             if (Build.VERSION.SDK_INT < 31) return true
             val alarms = getSystemService(ALARM_SERVICE) as AlarmManager
@@ -298,6 +326,16 @@ class MainActivity : Activity() {
             try { if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent) } catch (_: Exception) { }
         }
         @JavascriptInterface fun stopAdhan() { stopService(Intent(this@MainActivity, AdhanPlaybackService::class.java)) }
+        @JavascriptInterface fun restartApp() {
+            // Reload the WebView document instead of recreating the Activity.
+            // Activity recreation restores old WebView form state (including the
+            // language dropdown), which can disagree with the saved sajwa-lang.
+            runOnUiThread {
+                webView.post {
+                    webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+                }
+            }
+        }
         @JavascriptInterface fun setAdhanEnabled(enabled: Boolean) {
             getSharedPreferences("sajwa_prayer", MODE_PRIVATE).edit().putBoolean("adhan_enabled", enabled).apply()
         }
@@ -316,63 +354,44 @@ class MainActivity : Activity() {
         val locationGranted =
             ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val notificationsGranted = Build.VERSION.SDK_INT < 33 ||
-            ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-
-        // Ask for all Android runtime permissions together on the first launch.
-        if ((!locationGranted || !notificationsGranted) &&
-            !prefs.getBoolean("runtime_permissions_requested", false)) {
+        if (!locationGranted && !prefs.getBoolean("runtime_permissions_requested", false)) {
             prefs.edit().putBoolean("runtime_permissions_requested", true).apply()
-            val requested = mutableListOf<String>()
-            if (!locationGranted) {
-                requested.add(Manifest.permission.ACCESS_FINE_LOCATION)
-                requested.add(Manifest.permission.ACCESS_COARSE_LOCATION)
-            }
-            if (Build.VERSION.SDK_INT >= 33 && !notificationsGranted) {
-                requested.add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-            if (requested.isNotEmpty()) {
-                ActivityCompat.requestPermissions(this, requested.toTypedArray(), locationPermissionCode)
-                return
-            }
+            val requested = mutableListOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+            if (Build.VERSION.SDK_INT >= 33) requested.add(Manifest.permission.POST_NOTIFICATIONS)
+            ActivityCompat.requestPermissions(this, requested.toTypedArray(), locationPermissionCode)
+            return
         }
-
         if (locationGranted) fetchLocation()
-        continueSpecialPermissionSetup()
+        requestNotificationPermissionOnce()
+        requestExactAlarmAccessOnce()
     }
 
-    private fun continueSpecialPermissionSetup() {
-        // Exact alarms require a dedicated Android Settings approval on Android 12+.
-        if (Build.VERSION.SDK_INT >= 31) {
-            val alarms = getSystemService(ALARM_SERVICE) as AlarmManager
-            if (!alarms.canScheduleExactAlarms()) {
-                val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
-                if (!prefs.getBoolean("exact_alarm_prompted", false)) {
-                    prefs.edit().putBoolean("exact_alarm_prompted", true).apply()
-                    try {
-                        startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + packageName)))
-                    } catch (_: Exception) { }
-                    return
-                }
-            }
-        }
-
-        // Do Not Disturb access is needed to switch to Vibrate during Adhan and restore the prior mode.
-        if (Build.VERSION.SDK_INT >= 23) {
-            val notifications = getSystemService(android.app.NotificationManager::class.java)
-            if (notifications != null && !notifications.isNotificationPolicyAccessGranted) {
-                val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
-                if (!prefs.getBoolean("adhan_sound_policy_prompted", false)) {
-                    prefs.edit().putBoolean("adhan_sound_policy_prompted", true).apply()
-                    try {
-                        startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-                    } catch (_: Exception) { }
-                }
-            }
-        }
+    private fun requestNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < 33) return
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
+        if (prefs.getBoolean("notification_permission_requested", false)) return
+        prefs.edit().putBoolean("notification_permission_requested", true).apply()
+        ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4103)
     }
 
-
+    private fun requestExactAlarmAccessOnce() {
+        if (Build.VERSION.SDK_INT < 31) return
+        val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
+        if (prefs.getBoolean("exact_alarm_prompted", false)) return
+        val alarms = getSystemService(ALARM_SERVICE) as AlarmManager
+        if (alarms.canScheduleExactAlarms()) {
+            prefs.edit().putBoolean("exact_alarm_prompted", true).apply()
+            return
+        }
+        prefs.edit().putBoolean("exact_alarm_prompted", true).apply()
+        try {
+            startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + packageName)))
+        } catch (_: Exception) { }
+    }
 
     private fun fetchLocation() {
         try {
@@ -528,7 +547,8 @@ class MainActivity : Activity() {
                 ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
             if (locationGranted) {
                 fetchLocation()
-                continueSpecialPermissionSetup()
+                requestNotificationPermissionOnce()
+                requestExactAlarmAccessOnce()
             } else {
                 publishError("Location permission is needed to calculate local prayer times. You can enable it in Android Settings.")
             }
@@ -537,7 +557,6 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        continueSpecialPermissionSetup()
         if (Build.VERSION.SDK_INT >= 31) {
             val alarms = getSystemService(ALARM_SERVICE) as AlarmManager
             if (alarms.canScheduleExactAlarms()) PrayerAlarmScheduler.rescheduleFromSavedLocation(this)
