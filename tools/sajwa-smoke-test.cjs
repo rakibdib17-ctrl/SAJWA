@@ -284,7 +284,9 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
   if (!hadithArabic.includes('إِنَّمَا') || !hadithTranslation.includes('নিশ্চয়ই')) {
     throw new Error('Hadith Arabic/Bengali edition pairing regression: ' + JSON.stringify({hadithArabic,hadithTranslation}));
   }
-  await page.locator('#hadithResults select[aria-label="Translation language"]').selectOption('en');
+  const hadithLanguageSelector = page.locator("#hadithTranslationLanguage");
+  await hadithLanguageSelector.waitFor({ state: "visible", timeout: 5000 });
+  await hadithLanguageSelector.selectOption("en");
   await page.waitForFunction(() => document.querySelector('#hadithResults .ayah-en')?.textContent.includes('Actions are judged'));
   await page.evaluate(() => closeHadithBook());
 
