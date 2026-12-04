@@ -30,7 +30,7 @@ class AdhanPlaybackService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            finishAfterGracePeriod()
+            finishAfterGracePeriod(stopPlayback = true)
             return START_NOT_STICKY
         }
         val prayer = intent?.getStringExtra("prayer") ?: "Prayer"
@@ -130,9 +130,12 @@ class AdhanPlaybackService : Service() {
         }
     }
 
-    private fun finishAfterGracePeriod() {
+    private fun finishAfterGracePeriod(stopPlayback: Boolean = false) {
         if (finishing) return
         finishing = true
+        if (stopPlayback) {
+            try { player?.let { if (it.isPlaying) it.pause() } } catch (_: Exception) { }
+        }
         // Keep the phone in vibrate mode and retain audio focus for two seconds after playback ends.
         handler.postDelayed({ stopSelf() }, RESTORE_DELAY_MS)
     }
