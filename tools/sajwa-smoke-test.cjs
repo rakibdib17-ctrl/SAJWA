@@ -83,7 +83,7 @@ const { chromium } = require('playwright');
   // Qibla localization is temporarily skipped by request; verify other features independently.
 
   await page.evaluate(() => window.openView('hadith'));
-  await page.waitForTimeout(100);
+  await page.waitForFunction(() => document.querySelector('#hadithNotice')?.innerText.includes('ছয়টি নির্ভরযোগ্য সংকলন'), { timeout: 8000 });
   const hadithBn = await page.locator('#hadithNotice').innerText();
   if (!hadithBn.includes('ছয়টি নির্ভরযোগ্য সংকলন')) throw new Error('Hadith notice Bengali localization regression: ' + hadithBn);
 
