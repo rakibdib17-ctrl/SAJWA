@@ -2,7 +2,7 @@ name: Build SAJWA Android APK
 
 on:
   push:
-    branches: [main, dev/build198-ui-notification-widget, redesign/clean-architecture-v1, rebuild/clean-core-20261129, fix/prayer-dashboard-root-cause-20261130, fix/language-selector-and-prayer-meter-build256, fix/book-reader-page-turn-build279, fix/book-reader-direction-spacing-build280, fix/book-reader-ui-chrome-build282, fix/quran-language-theme-build283, fix/reader-toolbar-adhan-audio-build285]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -24,28 +24,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Fetch original SAJWA launcher artwork
+      - name: Fetch selected Adhan audio
         run: |
-          mkdir -p app/src/main/res/drawable-nodpi
-          curl -fL --retry 3 --retry-all-errors 'https://github.com/user-attachments/assets/33e18bca-0820-4ce1-b09b-fb9982e1b09a' -o app/src/main/res/drawable-nodpi/ic_launcher_full.png
-          file app/src/main/res/drawable-nodpi/ic_launcher_full.png
-          test -s app/src/main/res/drawable-nodpi/ic_launcher_full.png
-      - name: Bundle Quran PDF for in-app Book Reader
-        run: |
-          mkdir -p app/src/main/assets/books
-          curl -fL --retry 3 --retry-all-errors 'https://github.com/user-attachments/files/35814399/The_Holy_Quran.pdf' -o app/src/main/assets/books/the_holy_quran.pdf
-          test "$(stat -c%s app/src/main/assets/books/the_holy_quran.pdf)" -gt 4000000
-          file app/src/main/assets/books/the_holy_quran.pdf
-      - name: Fetch selected Adhan audio files
-        run: |
-          mkdir -p app/src/main/res/raw /tmp/sajwa-adhan
-          curl -fL --retry 3 --retry-all-errors 'https://github.com/user-attachments/files/35746467/adhan-audio.zip' -o /tmp/sajwa-adhan/adhan-audio.zip
-          unzip -o /tmp/sajwa-adhan/adhan-audio.zip -d /tmp/sajwa-adhan
-          test -s /tmp/sajwa-adhan/Nasser_al_Qatami_Adhan.mp3
-          test -s /tmp/sajwa-adhan/Mishary_Rashid_al_Afasy_Fajr_Adhan.mp3
-          cp /tmp/sajwa-adhan/Nasser_al_Qatami_Adhan.mp3 app/src/main/res/raw/adhan.mp3
-          cp /tmp/sajwa-adhan/Mishary_Rashid_al_Afasy_Fajr_Adhan.mp3 app/src/main/res/raw/adhan_fajr.mp3
-          file app/src/main/res/raw/adhan.mp3 app/src/main/res/raw/adhan_fajr.mp3
+          mkdir -p app/src/main/res/raw
+          curl -fL --retry 3 --retry-all-errors 'https://download.tvquran.com/download/TvQuran.com__Athan/TvQuran.com__08.athan.mp3' -o app/src/main/res/raw/adhan.mp3
+          test -s app/src/main/res/raw/adhan.mp3
+          file app/src/main/res/raw/adhan.mp3
       - name: Validate embedded JavaScript syntax
         run: |
           python3 - <<'PY'
