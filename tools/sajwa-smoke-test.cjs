@@ -85,7 +85,7 @@ const { chromium } = require('playwright');
   await page.evaluate(() => window.openView('hadith'));
   await page.waitForTimeout(100);
   const hadithBn = await page.locator('#hadithNotice').innerText();
-  if (!hadithBn.includes('যাচাইকৃত হাদিস সংকলনের সূচি')) throw new Error('Hadith notice Bengali localization regression: ' + hadithBn);
+  if (!hadithBn.includes('ছয়টি নির্ভরযোগ্য সংকলন')) throw new Error('Hadith notice Bengali localization regression: ' + hadithBn);
 
   await page.evaluate(() => window.openView('learn'));
   await page.evaluate(() => showLearnTab('daily'));
