@@ -263,8 +263,30 @@ const smokeWatchdog = setTimeout(() => { console.error('SAJWA smoke test exceede
   console.log('[smoke] diagnostics passed; Hadith and learning checks');
   await page.evaluate(() => window.openView('hadith'));
   await page.waitForTimeout(100);
-  const hadithBn = await page.locator('#hadithNotice').innerText();
-  if (!hadithBn.includes('বহুভাষিক Hadislam')) throw new Error('Hadith notice Bengali localization regression.');
+  const hadithNotice = await page.locator('#hadithNotice').innerText();
+  if (!hadithNotice.includes('Fawaz Hadith API') || !hadithNotice.includes('offline fallback')) {
+    throw new Error('Hadith source/offline notice regression: ' + hadithNotice);
+  }
+  const hadithBookCount = await page.locator('#hadithBooks .book').count();
+  if (hadithBookCount !== 6) throw new Error('Hadith library must show six collections, found ' + hadithBookCount);
+  // Mock the three-edition API response so matching, translation switching and
+  // IndexedDB offline fallback are tested deterministically without external network.
+  await page.route('**/editions/**', async route => {
+    const url = route.request().url();
+    const lang = url.includes('/ara-') ? 'ar' : url.includes('/ben-') ? 'bn' : 'en';
+    const payload = { hadiths: [{ hadithnumber: 1, text: lang === 'ar' ? 'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ' : lang === 'bn' ? 'নিশ্চয়ই সকল কাজ নিয়তের ওপর নির্ভরশীল।' : 'Actions are judged by intentions.', grades: [{ grade: 'Sahih' }], reference: { book: 1, hadith: 1 } }] };
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(payload) });
+  });
+  await page.evaluate(() => openHadithBook(0));
+  await page.locator('#hadithResults article').first().waitFor({ state: 'visible', timeout: 5000 });
+  const hadithArabic = await page.locator('#hadithResults .ayah-ar').first().innerText();
+  const hadithTranslation = await page.locator('#hadithResults .ayah-tr').first().innerText().catch(() => '');
+  if (!hadithArabic.includes('إِنَّمَا') || !hadithTranslation.includes('নিশ্চয়ই')) {
+    throw new Error('Hadith Arabic/Bengali edition pairing regression: ' + JSON.stringify({hadithArabic,hadithTranslation}));
+  }
+  await page.locator('#hadithResults select[aria-label="Translation language"]').selectOption('en');
+  await page.waitForFunction(() => document.querySelector('#hadithResults .ayah-en')?.textContent.includes('Actions are judged'));
+  await page.evaluate(() => closeHadithBook());
 
   await page.evaluate(() => window.openView('learn'));
   await page.evaluate(() => showLearnTab('daily'));
