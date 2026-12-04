@@ -11,21 +11,26 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.net.Uri
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import java.io.File
 
 class AdhanPlaybackService : Service() {
     private var player: MediaPlayer? = null
-    private var audioManager: AudioManager? = null
     private var focusRequest: AudioFocusRequest? = null
-    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
-    private var restorePosted = false
+    private var focusHeld = false
+    private var finishing = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { /* Keep Adhan playback under SAJWA control. */ }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            stopSelf()
+            finishAfterGracePeriod(stopPlayback = true)
             return START_NOT_STICKY
         }
         val prayer = intent?.getStringExtra("prayer") ?: "Prayer"
@@ -61,105 +66,92 @@ class AdhanPlaybackService : Service() {
         startForeground(NOTIFICATION_ID, notification)
 
         try {
+            activateVibrateMode()
+            requestExclusiveAlarmAudioFocus()
             player?.release()
-            acquireAudioFocus()
-            silenceNotificationsIfAllowed()
-            val audioResource = if (prayer.equals("Fajr", ignoreCase = true)) R.raw.adhan_fajr else R.raw.adhan
-            player = MediaPlayer.create(this, audioResource)?.apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
+            val localFile = File(getExternalFilesDir(android.os.Environment.DIRECTORY_MUSIC), "sajwa_adhan.mp3")
+            val uri = if (localFile.exists() && localFile.length() > 0) Uri.fromFile(localFile)
+                else intent?.getStringExtra("audio_uri")?.let { Uri.parse(it) }
+                ?: Uri.parse("android.resource://$packageName/" + R.raw.adhan)
+            player = MediaPlayer().apply {
+                // Explicit alarm stream ensures Android uses the Alarm volume, not Media/Music volume.
+                @Suppress("DEPRECATION")
+                setAudioStreamType(AudioManager.STREAM_ALARM)
                 setOnCompletionListener { finishAfterGracePeriod() }
                 setOnErrorListener { _, _, _ -> finishAfterGracePeriod(); true }
-                start()
-            } ?: run { finishAfterGracePeriod(); null }
+                setDataSource(this@AdhanPlaybackService, uri)
+                setOnPreparedListener { mediaPlayer -> mediaPlayer.start() }
+                prepareAsync()
+            }
         } catch (_: Exception) {
             finishAfterGracePeriod()
         }
         return START_NOT_STICKY
     }
 
-
-    private fun acquireAudioFocus() {
-        audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
-        if (Build.VERSION.SDK_INT >= 26) {
-            val attrs = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build()
-            focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
-                .setAudioAttributes(attrs)
-                .setAcceptsDelayedFocusGain(false)
-                .setOnAudioFocusChangeListener { }
-                .build()
-            audioManager?.requestAudioFocus(focusRequest!!)
-        } else {
-            @Suppress("DEPRECATION")
-            audioManager?.requestAudioFocus(null, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
-        }
-    }
-
-    private fun silenceNotificationsIfAllowed() {
-        val am = audioManager ?: (getSystemService(AUDIO_SERVICE) as AudioManager)
-        val prefs = getSharedPreferences("sajwa_adhan_audio", MODE_PRIVATE)
-        if (!prefs.getBoolean("silence_active", false)) {
+    private fun activateVibrateMode() {
+        if (Build.VERSION.SDK_INT < 23) return
+        val notifications = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        if (!notifications.isNotificationPolicyAccessGranted) return
+        val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+        val prefs = getSharedPreferences(AUDIO_STATE_PREFS, MODE_PRIVATE)
+        if (!prefs.getBoolean(KEY_RESTORE_PENDING, false)) {
             prefs.edit()
-                .putInt("previous_ringer_mode", am.ringerMode)
-                .putInt("previous_music_volume", am.getStreamVolume(AudioManager.STREAM_MUSIC))
-                .putInt("previous_ring_volume", am.getStreamVolume(AudioManager.STREAM_RING))
-                .putInt("previous_notification_volume", am.getStreamVolume(AudioManager.STREAM_NOTIFICATION))
-                .putInt("previous_system_volume", am.getStreamVolume(AudioManager.STREAM_SYSTEM))
-                .putBoolean("silence_active", true)
+                .putInt(KEY_ORIGINAL_RINGER_MODE, audio.ringerMode)
+                .putBoolean(KEY_RESTORE_PENDING, true)
                 .apply()
         }
         try {
-            // Keep vibration enabled: switch the phone to vibrate mode, not silent/DND.
-            am.setRingerMode(AudioManager.RINGER_MODE_VIBRATE)
-            am.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0)
-            am.setStreamVolume(AudioManager.STREAM_RING, 0, 0)
-            am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 0, 0)
-            am.setStreamVolume(AudioManager.STREAM_SYSTEM, 0, 0)
+            audio.ringerMode = AudioManager.RINGER_MODE_VIBRATE
         } catch (_: SecurityException) { }
     }
 
-    private fun finishAfterGracePeriod() {
-        if (restorePosted) return
-        restorePosted = true
-        try { player?.release() } catch (_: Exception) { }
-        player = null
-        handler.postDelayed({
-            restoreNotificationMode()
-            stopSelf()
-        }, 2000L)
-    }
-
-    private fun restoreNotificationMode() {
-        val prefs = getSharedPreferences("sajwa_adhan_audio", MODE_PRIVATE)
-        if (prefs.getBoolean("silence_active", false)) {
-            val am = audioManager ?: (getSystemService(AUDIO_SERVICE) as AudioManager)
-            try {
-                am.setStreamVolume(AudioManager.STREAM_MUSIC, prefs.getInt("previous_music_volume", am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0)
-                am.setStreamVolume(AudioManager.STREAM_RING, prefs.getInt("previous_ring_volume", am.getStreamMaxVolume(AudioManager.STREAM_RING)), 0)
-                am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, prefs.getInt("previous_notification_volume", am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION)), 0)
-                am.setStreamVolume(AudioManager.STREAM_SYSTEM, prefs.getInt("previous_system_volume", am.getStreamMaxVolume(AudioManager.STREAM_SYSTEM)), 0)
-                am.setRingerMode(prefs.getInt("previous_ringer_mode", AudioManager.RINGER_MODE_NORMAL))
-            } catch (_: SecurityException) { }
-            prefs.edit().clear().apply()
+    private fun requestExclusiveAlarmAudioFocus() {
+        val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
+        focusHeld = if (Build.VERSION.SDK_INT >= 26) {
+            val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+                .setAudioAttributes(attributes)
+                .setOnAudioFocusChangeListener(focusListener, handler)
+                .setWillPauseWhenDucked(true)
+                .build()
+            focusRequest = request
+            audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        } else {
+            @Suppress("DEPRECATION")
+            audio.requestAudioFocus(
+                focusListener,
+                AudioManager.STREAM_ALARM,
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE
+            ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         }
     }
 
-    private fun abandonAudioFocus() {
+    private fun finishAfterGracePeriod(stopPlayback: Boolean = false) {
+        if (finishing) return
+        finishing = true
+        if (stopPlayback) {
+            try { player?.let { if (it.isPlaying) it.pause() } } catch (_: Exception) { }
+        }
+        // Keep the phone in vibrate mode and retain audio focus for two seconds after playback ends.
+        handler.postDelayed({ stopSelf() }, RESTORE_DELAY_MS)
+    }
+
+    private fun restoreOriginalRingerMode() {
+        val prefs = getSharedPreferences(AUDIO_STATE_PREFS, MODE_PRIVATE)
+        if (!prefs.getBoolean(KEY_RESTORE_PENDING, false)) return
+        if (Build.VERSION.SDK_INT >= 23) {
+            val notifications = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            if (!notifications.isNotificationPolicyAccessGranted) return
+        }
+        val original = prefs.getInt(KEY_ORIGINAL_RINGER_MODE, AudioManager.RINGER_MODE_NORMAL)
         try {
-            if (Build.VERSION.SDK_INT >= 26) focusRequest?.let { audioManager?.abandonAudioFocusRequest(it) }
-            else {
-                @Suppress("DEPRECATION")
-                audioManager?.abandonAudioFocus(null)
-            }
-        } catch (_: Exception) { }
-        focusRequest = null
+            (getSystemService(AUDIO_SERVICE) as AudioManager).ringerMode = original
+            prefs.edit().remove(KEY_ORIGINAL_RINGER_MODE).putBoolean(KEY_RESTORE_PENDING, false).apply()
+        } catch (_: SecurityException) { }
     }
 
     override fun onDestroy() {
@@ -169,8 +161,17 @@ class AdhanPlaybackService : Service() {
             it.release()
         }
         player = null
-        restoreNotificationMode()
-        abandonAudioFocus()
+        val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+        try {
+            if (Build.VERSION.SDK_INT >= 26) focusRequest?.let { audio.abandonAudioFocusRequest(it) }
+            else {
+                @Suppress("DEPRECATION")
+                audio.abandonAudioFocus(focusListener)
+            }
+        } catch (_: Exception) { }
+        focusHeld = false
+        focusRequest = null
+        restoreOriginalRingerMode()
         NotificationManagerCompat.from(this).cancel(NOTIFICATION_ID)
         super.onDestroy()
     }
@@ -180,5 +181,9 @@ class AdhanPlaybackService : Service() {
     companion object {
         const val ACTION_STOP = "com.sajwa.app.action.STOP_ADHAN"
         const val NOTIFICATION_ID = 4201
+        private const val RESTORE_DELAY_MS = 2000L
+        private const val AUDIO_STATE_PREFS = "sajwa_adhan_audio_state"
+        private const val KEY_ORIGINAL_RINGER_MODE = "original_ringer_mode"
+        private const val KEY_RESTORE_PENDING = "restore_ringer_mode_pending"
     }
 }
