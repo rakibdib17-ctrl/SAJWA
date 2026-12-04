@@ -367,6 +367,7 @@ class MainActivity : Activity() {
         if (locationGranted) fetchLocation()
         requestNotificationPermissionOnce()
         requestExactAlarmAccessOnce()
+        requestNotificationPolicyAccessOnce()
     }
 
     private fun requestNotificationPermissionOnce() {
@@ -376,6 +377,25 @@ class MainActivity : Activity() {
         if (prefs.getBoolean("notification_permission_requested", false)) return
         prefs.edit().putBoolean("notification_permission_requested", true).apply()
         ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4103)
+    }
+
+    private fun requestNotificationPolicyAccessOnce() {
+        if (Build.VERSION.SDK_INT < 23) return
+        val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
+        val manager = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+        if (manager.isNotificationPolicyAccessGranted) {
+            prefs.edit().putBoolean("notification_policy_prompted", true).apply()
+            return
+        }
+        if (prefs.getBoolean("notification_policy_prompted", false)) return
+        prefs.edit().putBoolean("notification_policy_prompted", true).apply()
+        try {
+            // Android requires the user to grant this special access manually.
+            // Open the dedicated Notification Policy Access screen directly.
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        } catch (_: Exception) {
+            try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (_: Exception) { }
+        }
     }
 
     private fun requestExactAlarmAccessOnce() {
