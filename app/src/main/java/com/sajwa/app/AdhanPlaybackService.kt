@@ -25,9 +25,12 @@ class AdhanPlaybackService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            stopSelf()
+            finishAfterGracePeriod()
             return START_NOT_STICKY
         }
+        // A service instance may receive another prayer after a prior playback.
+        // Reset the one-shot completion guard before starting the next Adhan.
+        restorePosted = false
         val prayer = intent?.getStringExtra("prayer") ?: "Prayer"
         val channelId = "sajwa_adhan_playback"
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
