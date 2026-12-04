@@ -326,12 +326,9 @@ class MainActivity : Activity() {
             try { if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent) } catch (_: Exception) { }
         }
         @JavascriptInterface fun stopAdhan() {
-            val stopIntent = Intent(this@MainActivity, AdhanPlaybackService::class.java).setAction(AdhanPlaybackService.ACTION_STOP)
-            try {
-                if (Build.VERSION.SDK_INT >= 26) startForegroundService(stopIntent) else startService(stopIntent)
-            } catch (_: Exception) {
-                stopService(Intent(this@MainActivity, AdhanPlaybackService::class.java))
-            }
+            // Stop an already-running foreground service; do not start a new FGS
+            // merely to deliver a stop command (Android 12+ restricts that path).
+            stopService(Intent(this@MainActivity, AdhanPlaybackService::class.java))
         }
         @JavascriptInterface fun restartApp() {
             // Reload the WebView document instead of recreating the Activity.
