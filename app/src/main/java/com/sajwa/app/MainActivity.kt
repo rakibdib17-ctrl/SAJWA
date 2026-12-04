@@ -316,58 +316,63 @@ class MainActivity : Activity() {
         val locationGranted =
             ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        if (!locationGranted && !prefs.getBoolean("runtime_permissions_requested", false)) {
+        val notificationsGranted = Build.VERSION.SDK_INT < 33 ||
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+        // Ask for all Android runtime permissions together on the first launch.
+        if ((!locationGranted || !notificationsGranted) &&
+            !prefs.getBoolean("runtime_permissions_requested", false)) {
             prefs.edit().putBoolean("runtime_permissions_requested", true).apply()
-            val requested = mutableListOf(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            )
-            if (Build.VERSION.SDK_INT >= 33) requested.add(Manifest.permission.POST_NOTIFICATIONS)
-            ActivityCompat.requestPermissions(this, requested.toTypedArray(), locationPermissionCode)
-            return
+            val requested = mutableListOf<String>()
+            if (!locationGranted) {
+                requested.add(Manifest.permission.ACCESS_FINE_LOCATION)
+                requested.add(Manifest.permission.ACCESS_COARSE_LOCATION)
+            }
+            if (Build.VERSION.SDK_INT >= 33 && !notificationsGranted) {
+                requested.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            if (requested.isNotEmpty()) {
+                ActivityCompat.requestPermissions(this, requested.toTypedArray(), locationPermissionCode)
+                return
+            }
         }
+
         if (locationGranted) fetchLocation()
-        requestNotificationPermissionOnce()
-        requestExactAlarmAccessOnce()
+        continueSpecialPermissionSetup()
     }
 
-    private fun requestNotificationPermissionOnce() {
-        if (Build.VERSION.SDK_INT < 33) return
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
-        val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
-        if (prefs.getBoolean("notification_permission_requested", false)) return
-        prefs.edit().putBoolean("notification_permission_requested", true).apply()
-        ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4103)
-    }
-
-    private fun requestExactAlarmAccessOnce() {
-        if (Build.VERSION.SDK_INT < 31) return
-        val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
-        if (prefs.getBoolean("exact_alarm_prompted", false)) return
-        val alarms = getSystemService(ALARM_SERVICE) as AlarmManager
-        if (alarms.canScheduleExactAlarms()) {
-            prefs.edit().putBoolean("exact_alarm_prompted", true).apply()
-            return
+    private fun continueSpecialPermissionSetup() {
+        // Exact alarms require a dedicated Android Settings approval on Android 12+.
+        if (Build.VERSION.SDK_INT >= 31) {
+            val alarms = getSystemService(ALARM_SERVICE) as AlarmManager
+            if (!alarms.canScheduleExactAlarms()) {
+                val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
+                if (!prefs.getBoolean("exact_alarm_prompted", false)) {
+                    prefs.edit().putBoolean("exact_alarm_prompted", true).apply()
+                    try {
+                        startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + packageName)))
+                    } catch (_: Exception) { }
+                    return
+                }
+            }
         }
-        prefs.edit().putBoolean("exact_alarm_prompted", true).apply()
-        try {
-            startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + packageName)))
-        } catch (_: Exception) { }
+
+        // Do Not Disturb access is needed to switch to Vibrate during Adhan and restore the prior mode.
+        if (Build.VERSION.SDK_INT >= 23) {
+            val notifications = getSystemService(android.app.NotificationManager::class.java)
+            if (notifications != null && !notifications.isNotificationPolicyAccessGranted) {
+                val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
+                if (!prefs.getBoolean("adhan_sound_policy_prompted", false)) {
+                    prefs.edit().putBoolean("adhan_sound_policy_prompted", true).apply()
+                    try {
+                        startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                    } catch (_: Exception) { }
+                }
+            }
+        }
     }
 
-    private fun requestAdhanSoundPolicyAccessOnce() {
-        if (Build.VERSION.SDK_INT < 23) return
-        val alarms = getSystemService(ALARM_SERVICE) as AlarmManager
-        if (Build.VERSION.SDK_INT >= 31 && !alarms.canScheduleExactAlarms()) return
-        val notifications = getSystemService(android.app.NotificationManager::class.java) ?: return
-        if (notifications.isNotificationPolicyAccessGranted) return
-        val prefs = getSharedPreferences("sajwa_setup", MODE_PRIVATE)
-        if (prefs.getBoolean("adhan_sound_policy_prompted", false)) return
-        prefs.edit().putBoolean("adhan_sound_policy_prompted", true).apply()
-        try {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-        } catch (_: Exception) { }
-    }
+
 
     private fun fetchLocation() {
         try {
@@ -523,8 +528,7 @@ class MainActivity : Activity() {
                 ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
             if (locationGranted) {
                 fetchLocation()
-                requestNotificationPermissionOnce()
-                requestExactAlarmAccessOnce()
+                continueSpecialPermissionSetup()
             } else {
                 publishError("Location permission is needed to calculate local prayer times. You can enable it in Android Settings.")
             }
@@ -533,7 +537,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        requestAdhanSoundPolicyAccessOnce()
+        continueSpecialPermissionSetup()
         if (Build.VERSION.SDK_INT >= 31) {
             val alarms = getSystemService(ALARM_SERVICE) as AlarmManager
             if (alarms.canScheduleExactAlarms()) PrayerAlarmScheduler.rescheduleFromSavedLocation(this)
