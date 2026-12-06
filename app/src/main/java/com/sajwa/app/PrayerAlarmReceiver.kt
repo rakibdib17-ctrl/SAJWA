@@ -27,7 +27,9 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
         val enabled = prefs.getBoolean("adhan_enabled", true)
         if (enabled) {
-            val audioIntent = Intent(context, AdhanPlaybackService::class.java).putExtra("prayer", prayer)
+            val audioIntent = Intent(context, AdhanPlaybackService::class.java)
+                .putExtra("prayer", prayer)
+                .putExtra("scheduledAt", scheduledAt)
             try { if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(audioIntent) else context.startService(audioIntent) } catch (_: Exception) { }
         }
         PrayerAlarmScheduler.rescheduleFromSavedLocation(context)
