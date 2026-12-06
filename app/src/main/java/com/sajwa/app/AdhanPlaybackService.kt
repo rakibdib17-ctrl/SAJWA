@@ -23,6 +23,7 @@ class AdhanPlaybackService : Service() {
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var restorePosted = false
     private var pausedByAudioFocus = false
+    private var activeAlarmOccurrence: Long = 0L
     private val restoreRunnable = Runnable {
         restoreNotificationMode()
         stopSelf()
@@ -39,6 +40,24 @@ class AdhanPlaybackService : Service() {
         restorePosted = false
         pausedByAudioFocus = false
         val prayer = intent?.getStringExtra("prayer") ?: "Prayer"
+        val scheduledAt = intent?.getLongExtra("scheduledAt", 0L) ?: 0L
+        if (scheduledAt > 0L) {
+            val prefs = getSharedPreferences("sajwa_prayer", MODE_PRIVATE)
+            val lastPrayer = prefs.getString("last_started_adhan_prayer", null)
+            val lastStartedAt = prefs.getLong("last_started_adhan_wall_time", 0L)
+            val now = System.currentTimeMillis()
+            // Guard at the playback boundary as well as the receiver: overlapping
+            // alarm paths must not restart the same prayer's Adhan a few minutes later.
+            if (lastPrayer == prayer && now - lastStartedAt in 0L..600_000L) {
+                stopSelf(startId)
+                return START_NOT_STICKY
+            }
+            prefs.edit()
+                .putString("last_started_adhan_prayer", prayer)
+                .putLong("last_started_adhan_wall_time", now)
+                .putLong("last_started_adhan_scheduled_at", scheduledAt)
+                .apply()
+        }
         val channelId = "sajwa_adhan_playback"
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) {
