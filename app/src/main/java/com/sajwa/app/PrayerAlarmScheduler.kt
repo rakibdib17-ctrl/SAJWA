@@ -52,7 +52,9 @@ object PrayerAlarmScheduler {
                 val at = pair.second.time
                 if (at > now) {
                     val requestCode = ((offset + 1) * 10) + index
-                    val alarmIntent = Intent(context, PrayerAlarmReceiver::class.java).putExtra("prayer", pair.first)
+                    val alarmIntent = Intent(context, PrayerAlarmReceiver::class.java)
+                        .putExtra("prayer", pair.first)
+                        .putExtra("scheduledAt", at)
                     val pending = PendingIntent.getBroadcast(
                         context, requestCode, alarmIntent,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
