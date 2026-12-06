@@ -12,7 +12,20 @@ import androidx.core.app.NotificationCompat
 class PrayerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val prayer = intent.getStringExtra("prayer") ?: "Prayer"
-        val enabled = context.getSharedPreferences("sajwa_prayer", Context.MODE_PRIVATE).getBoolean("adhan_enabled", true)
+        val scheduledAt = intent.getLongExtra("scheduledAt", 0L)
+        val prefs = context.getSharedPreferences("sajwa_prayer", Context.MODE_PRIVATE)
+
+        // A delivered prayer alarm can be received twice by the OS or by overlapping
+        // reschedule paths. Treat the scheduled instant as its unique delivery ID.
+        // Persist synchronously before starting audio so a second receiver cannot
+        // launch a second Adhan for the same prayer occurrence.
+        if (scheduledAt > 0L) {
+            val lastHandled = prefs.getLong("last_handled_prayer_alarm", 0L)
+            if (lastHandled == scheduledAt) return
+            if (!prefs.edit().putLong("last_handled_prayer_alarm", scheduledAt).commit()) return
+        }
+
+        val enabled = prefs.getBoolean("adhan_enabled", true)
         if (enabled) {
             val audioIntent = Intent(context, AdhanPlaybackService::class.java).putExtra("prayer", prayer)
             try { if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(audioIntent) else context.startService(audioIntent) } catch (_: Exception) { }
